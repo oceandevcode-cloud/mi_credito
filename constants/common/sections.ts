@@ -73,10 +73,6 @@ export function findSectionKeyByPath(pathname: string): SectionKey | null {
   return pathname === '/' ? 'portfolio' : null;
 }
 
-export function getSectionLabel(key: SectionKey, role: Role): string {
-  return SECTION_CONFIG[key].label(role);
-}
-
 export function isSectionAllowed(role: Role, key: SectionKey | null): boolean {
   return key !== null && role.sections.includes(key);
 }

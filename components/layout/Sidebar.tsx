@@ -4,18 +4,18 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { IconCommon } from '@/components/common/IconCommon';
-import type { NavigationItem, Role } from '@/types/roles';
+import { RoleSwitcher } from '@/components/layout/RoleSwitcher';
+import type { NavigationItem } from '@/types/roles';
 import styles from '@/components/layout/Sidebar.module.css';
 
 interface SidebarProps {
   navigationItems: NavigationItem[];
-  role: Role;
   isMenuOpen: boolean;
   onToggleMenu: () => void;
   onCloseMenu: () => void;
 }
 
-export function Sidebar({ navigationItems, role, isMenuOpen, onToggleMenu, onCloseMenu }: SidebarProps) {
+export function Sidebar({ navigationItems, isMenuOpen, onToggleMenu, onCloseMenu }: SidebarProps) {
   const pathname = usePathname();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -83,17 +83,10 @@ export function Sidebar({ navigationItems, role, isMenuOpen, onToggleMenu, onClo
             </li>
           ))}
         </ul>
-      </nav>
-
-      <div className={styles.session}>
-        <span className={styles.avatar} aria-hidden="true">
-          {role.name.charAt(0)}
-        </span>
-        <div>
-          <b>{role.name}</b>
-          <small>Sesión de demostración</small>
+        <div className={styles.profile}>
+          <RoleSwitcher />
         </div>
-      </div>
+      </nav>
     </aside>
   );
 }

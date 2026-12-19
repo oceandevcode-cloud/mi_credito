@@ -70,8 +70,13 @@
 }
 
 .nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   margin-top: 40px;
   min-width: 0;
+  overflow-y: auto;
+  padding: var(--space-1);
 }
 
 .navLabel {
@@ -120,38 +125,9 @@
   color: var(--color-leaf);
 }
 
-.session {
-  display: flex;
-  align-items: center;
-  gap: 11px;
+.profile {
   margin-top: auto;
-  padding: 18px 8px 0;
-  border-top: 1px solid var(--color-forest-line);
-  font-size: 13px;
-}
-
-.session b {
-  display: block;
-  color: #ffffff;
-}
-
-.session small {
-  display: block;
-  margin-top: 2px;
-  color: #a9c2b5;
-}
-
-.avatar {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--color-maize);
-  color: var(--color-forest);
-  font-family: var(--font-display);
-  font-weight: 800;
+  padding-top: var(--space-3);
 }
 
 @media (max-width: 1024px) {
@@ -191,9 +167,5 @@
 
   .navLabel {
     margin-bottom: 6px;
-  }
-
-  .session {
-    display: none;
   }
 }

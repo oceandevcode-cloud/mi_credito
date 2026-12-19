@@ -2,12 +2,11 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
-import { findSectionKeyByPath, getSectionLabel, getVisibleSections, isSectionAllowed } from '@/constants/common/sections';
+import { findSectionKeyByPath, getVisibleSections, isSectionAllowed } from '@/constants/common/sections';
 import { useCreditApp } from '@/hooks/common/useCreditApp';
 import { classNames } from '@/utils/common/classNames';
 import { PaymentDialog } from '@/components/payments/PaymentDialog';
 import { Sidebar } from '@/components/layout/Sidebar';
-import { Topbar } from '@/components/layout/Topbar';
 import styles from '@/components/layout/AppShell.module.css';
 
 interface AppShellProps {
@@ -30,7 +29,6 @@ export function AppShell({ children }: AppShellProps) {
 
   if (!isAllowed || !sectionKey) return null;
 
-  const activeLabel = getSectionLabel(sectionKey, role);
   const visibleSections = getVisibleSections(role);
 
   return (
@@ -40,13 +38,11 @@ export function AppShell({ children }: AppShellProps) {
       </a>
       <Sidebar
         navigationItems={visibleSections}
-        role={role}
         isMenuOpen={isMenuOpen}
         onToggleMenu={() => setIsMenuOpen(open => !open)}
         onCloseMenu={() => setIsMenuOpen(false)}
       />
       <div className={styles.workspace}>
-        <Topbar activeLabel={activeLabel} />
         <main id="contenido" className={styles.main} tabIndex={-1}>
           <div
             className={styles.noticeRegion}
