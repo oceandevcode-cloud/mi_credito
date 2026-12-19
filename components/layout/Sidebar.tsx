@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { IconCommon } from '@/components/common/IconCommon';
-import { RoleSwitcher } from '@/components/layout/RoleSwitcher';
+import { SidebarProfile } from '@/components/layout/SidebarProfile';
 import type { NavigationItem } from '@/types/roles';
 import styles from '@/components/layout/Sidebar.module.css';
 
@@ -83,9 +83,7 @@ export function Sidebar({ navigationItems, isMenuOpen, onToggleMenu, onCloseMenu
             </li>
           ))}
         </ul>
-        <div className={styles.profile}>
-          <RoleSwitcher />
-        </div>
+        <SidebarProfile />
       </nav>
     </aside>
   );

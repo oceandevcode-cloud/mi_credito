@@ -125,11 +125,6 @@
   color: var(--color-leaf);
 }
 
-.profile {
-  margin-top: auto;
-  padding-top: var(--space-3);
-}
-
 @media (max-width: 1024px) {
   .sidebar {
     position: sticky;
@@ -167,5 +162,9 @@
 
   .navLabel {
     margin-bottom: 6px;
+  }
+
+  .navList {
+    margin-bottom: var(--space-2);
   }
 }
