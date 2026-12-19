@@ -1,0 +1,33 @@
+import type { Credit } from '@/types/credit';
+import { DEMO_TODAY } from '@/data/demoData';
+
+interface SampleCreditRow {
+  id: string;
+  name: string;
+  promoter: string;
+  product: string;
+  principal: number;
+  installment: number;
+  balance: number;
+  dueDate: string;
+}
+
+const SAMPLE_CREDIT_ROWS: SampleCreditRow[] = [
+  { id: 'MC-1048', name: 'Mariana Torres', promoter: 'Ana Ruiz', product: 'Semanal', principal: 4000, installment: 620, balance: 3720, dueDate: DEMO_TODAY },
+  { id: 'MC-1047', name: 'Jorge Méndez', promoter: 'Luis Vega', product: 'Diario', principal: 2500, installment: 125, balance: 1875, dueDate: DEMO_TODAY },
+  { id: 'MC-1046', name: 'Elena Navarro', promoter: 'Ana Ruiz', product: 'Bisemanal', principal: 5000, installment: 775, balance: 4650, dueDate: '2026-12-10' },
+  { id: 'MC-1045', name: 'Daniela Castro', promoter: 'Luis Vega', product: 'Semanal', principal: 3000, installment: 402, balance: 2814, dueDate: '2026-12-14' },
+  { id: 'MC-1044', name: 'Ricardo Salas', promoter: 'Ana Ruiz', product: 'Diario', principal: 2000, installment: 100, balance: 1400, dueDate: '2026-12-14' },
+];
+
+const BANK_BY_PROMOTER: Record<string, string> = {
+  'Ana Ruiz': 'Choapas',
+  'Luis Vega': 'Agua Dulce',
+};
+
+export const SAMPLE_CREDITS: Credit[] = SAMPLE_CREDIT_ROWS.map(row => ({
+  ...row,
+  bank: BANK_BY_PROMOTER[row.promoter] ?? null,
+  dueDate: row.dueDate,
+  pending: false,
+}));
