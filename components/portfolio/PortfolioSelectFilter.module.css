@@ -18,6 +18,11 @@
   border-color: var(--color-focus);
 }
 
+.filter:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
 .select {
   appearance: none;
   flex: 1;
@@ -39,9 +44,8 @@
   color: var(--color-forest);
 }
 
-.select:focus-visible,
-.clear:focus-visible {
-  outline-offset: -3px;
+.select:focus-visible {
+  outline: none;
 }
 
 .chevron {
@@ -67,6 +71,12 @@
 
 .clear:hover {
   background: var(--color-leaf-soft);
+}
+
+.clear:focus-visible {
+  outline: none;
+  background: var(--color-leaf-strong);
+  color: var(--color-surface);
 }
 
 @media (max-width: 360px) {
