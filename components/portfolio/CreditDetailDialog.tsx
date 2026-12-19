@@ -13,11 +13,12 @@ interface CreditDetailDialogProps {
   credit: Credit | undefined;
   today: string;
   lastPaymentDate?: string;
+  endDate: string | null;
   onClose: () => void;
   onCollect: (credit: Credit) => void;
 }
 
-export function CreditDetailDialog({ credit, today, lastPaymentDate, onClose, onCollect }: CreditDetailDialogProps) {
+export function CreditDetailDialog({ credit, today, lastPaymentDate, endDate, onClose, onCollect }: CreditDetailDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -57,6 +58,14 @@ export function CreditDetailDialog({ credit, today, lastPaymentDate, onClose, on
             <div><dt>Sucursal</dt><dd>{credit.bank ?? 'Sin sucursal'}</dd></div>
             <div><dt>Producto</dt><dd>{credit.product}</dd></div>
             <div><dt>Plazo</dt><dd>{credit.term ?? '—'}</dd></div>
+            <div>
+              <dt>Fecha de inicio</dt>
+              <dd>{credit.startDate ? <time dateTime={credit.startDate}>{formatLongDate(credit.startDate)}</time> : '—'}</dd>
+            </div>
+            <div>
+              <dt>Fecha de fin programada</dt>
+              <dd>{endDate ? <time dateTime={endDate}>{formatLongDate(endDate)}</time> : '—'}</dd>
+            </div>
             <div><dt>N.º de pago</dt><dd>{credit.paymentNumber ?? '—'}</dd></div>
             <div>
               <dt>Fecha programada</dt>

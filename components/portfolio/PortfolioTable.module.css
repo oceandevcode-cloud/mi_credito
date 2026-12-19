@@ -128,6 +128,15 @@
   font-weight: 700;
 }
 
+.termDates > * {
+  display: block;
+  white-space: nowrap;
+}
+
+.termDates > :nth-child(2) {
+  color: var(--color-muted);
+}
+
 @media (min-width: 721px) {
   .managerTable td.amount {
     white-space: nowrap;
@@ -181,7 +190,12 @@
   }
 
   .managerTable tbody td:first-child {
-    grid-column: 1 / 4;
+    grid-column: 1 / 3;
+  }
+
+  .termDates {
+    grid-column: 4;
+    grid-row: 1;
   }
 
   .managerTable tbody td[data-label]::before {

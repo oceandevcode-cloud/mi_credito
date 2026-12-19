@@ -13,7 +13,7 @@ import { CreditDetailDialog } from '@/components/portfolio/CreditDetailDialog';
 import { PortfolioSelectFilter } from '@/components/portfolio/PortfolioSelectFilter';
 import { STATUS_LABELS, STATUS_OPTIONS } from '@/constants/credits/creditStatus';
 import { formatCurrency } from '@/utils/common/formatCurrency';
-import { formatLongDate, formatShortDate } from '@/utils/common/formatDate';
+import { formatLongDate, formatNumericDate, formatShortDate } from '@/utils/common/formatDate';
 import { classNames } from '@/utils/common/classNames';
 import { getCreditStatus, getDaysOverdue, getPendingAmount } from '@/utils/credits/credit';
 import styles from '@/components/portfolio/PortfolioTable.module.css';
@@ -33,6 +33,7 @@ interface PortfolioTableProps {
   today: string;
   managerFilters?: ManagerFilters;
   lastPaymentDates: ReadonlyMap<string, string>;
+  getEndDate: (credit: Credit) => string | null;
   searchQuery: string;
   statusFilter: CreditStatusFilter;
   onSearchChange: (value: string) => void;
@@ -46,6 +47,7 @@ export function PortfolioTable({
   today,
   managerFilters,
   lastPaymentDates,
+  getEndDate,
   searchQuery,
   statusFilter,
   onSearchChange,
@@ -120,6 +122,7 @@ export function PortfolioTable({
             {managerFilters && <th scope="col">Sucursal</th>}
             <th scope="col">Producto</th>
             {managerFilters && <th scope="col">Plazo</th>}
+            {managerFilters && <th scope="col">Inicio / Fin</th>}
             <th scope="col">
               {managerFilters ? 'Fecha de pago' : 'Próximo pago'}
             </th>
@@ -138,6 +141,7 @@ export function PortfolioTable({
           const status = getCreditStatus(credit, today);
           const hasPendingBalance = credit.balance > 0;
           const daysOverdue = getDaysOverdue(credit, today);
+          const endDate = managerFilters ? getEndDate(credit) : null;
 
           return (
             <tr key={credit.id} data-overdue={managerFilters && status === 'overdue' ? true : undefined}>
@@ -164,6 +168,12 @@ export function PortfolioTable({
               {managerFilters && (
                 <td data-label="Plazo" className={tableStyles.numeric}>
                   {credit.term ?? '—'}
+                </td>
+              )}
+              {managerFilters && (
+                <td data-label="Inicio / Fin" className={classNames(tableStyles.numeric, styles.termDates)}>
+                  {credit.startDate ? <time dateTime={credit.startDate}>{formatNumericDate(credit.startDate)}</time> : <span>—</span>}
+                  {endDate ? <time dateTime={endDate}>{formatNumericDate(endDate)}</time> : <span>—</span>}
                 </td>
               )}
               <td data-label={managerFilters ? 'Fecha de pago' : 'Próximo pago'} className={tableStyles.numeric}>
@@ -209,6 +219,7 @@ export function PortfolioTable({
           credit={detailCredit}
           today={today}
           lastPaymentDate={detailId ? lastPaymentDates.get(detailId) : undefined}
+          endDate={detailCredit ? getEndDate(detailCredit) : null}
           onClose={() => setDetailId(null)}
           onCollect={onCollect}
         />

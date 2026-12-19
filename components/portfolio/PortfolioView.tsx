@@ -8,11 +8,12 @@ import { PortfolioStats } from '@/components/portfolio/PortfolioStats';
 import { PortfolioTable } from '@/components/portfolio/PortfolioTable';
 import { usePortfolioFilters } from '@/hooks/portfolio/usePortfolioFilters';
 import { useCreditApp } from '@/hooks/common/useCreditApp';
-import { getCreditStatus } from '@/utils/credits/credit';
+import type { Credit } from '@/types/credit';
+import { getCreditStatus, getScheduledEndDate } from '@/utils/credits/credit';
 import { summarizePortfolio } from '@/utils/portfolio/summarizePortfolio';
 
 export function PortfolioView() {
-  const { roleId, role, portfolio, banks, payments, today, openPaymentDialog } = useCreditApp();
+  const { roleId, role, portfolio, banks, payments, products, holidays, today, openPaymentDialog } = useCreditApp();
   const {
     searchQuery, statusFilter, advisorFilter, branchFilter,
     setSearchQuery, setStatusFilter, setAdvisorFilter, setBranchFilter,
@@ -36,6 +37,11 @@ export function PortfolioView() {
   for (const payment of payments) {
     const previousDate = lastPaymentDates.get(payment.creditId);
     if (!previousDate || payment.date > previousDate) lastPaymentDates.set(payment.creditId, payment.date);
+  }
+
+  function getEndDate(credit: Credit): string | null {
+    const intervalDays = products.find(product => product.name === credit.product)?.intervalDays;
+    return getScheduledEndDate(credit, intervalDays, holidays);
   }
 
   return (
@@ -65,6 +71,7 @@ export function PortfolioView() {
           advisors, banks, advisorFilter, branchFilter, setAdvisorFilter, setBranchFilter,
         } : undefined}
         lastPaymentDates={lastPaymentDates}
+        getEndDate={getEndDate}
         searchQuery={searchQuery}
         statusFilter={statusFilter}
         onSearchChange={setSearchQuery}

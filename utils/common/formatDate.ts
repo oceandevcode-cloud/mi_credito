@@ -11,10 +11,21 @@ const longDateFormatter = new Intl.DateTimeFormat('es-MX', {
   timeZone: 'UTC',
 });
 
+const numericDateFormatter = new Intl.DateTimeFormat('es-MX', {
+  day: '2-digit',
+  month: '2-digit',
+  year: '2-digit',
+  timeZone: 'UTC',
+});
+
 export function formatShortDate(date: string): string {
   return shortDateFormatter.format(new Date(date));
 }
 
 export function formatLongDate(date: string): string {
   return longDateFormatter.format(new Date(date));
+}
+
+export function formatNumericDate(date: string): string {
+  return numericDateFormatter.format(new Date(date));
 }
