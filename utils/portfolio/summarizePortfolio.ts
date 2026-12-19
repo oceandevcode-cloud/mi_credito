@@ -4,6 +4,8 @@ import { getCreditStatus, getPendingAmount } from '../credits/credit.ts';
 
 export interface PortfolioSummary {
   totalBalance: number;
+  healthyBalance: number;
+  overdueBalance: number;
   /** Pending installments that are due today or already overdue. */
   amountDueNow: number;
   dueNowCount: number;
@@ -15,12 +17,16 @@ export interface PortfolioSummary {
   dueTodayShare: number;
   scheduledShare: number;
   totalCredits: number;
+  healthyCredits: number;
+  overdueCredits: number;
   settledCredits: number;
 }
 
 export function summarizePortfolio(credits: Credit[], today: string): PortfolioSummary {
   const summary: PortfolioSummary = {
     totalBalance: 0,
+    healthyBalance: 0,
+    overdueBalance: 0,
     amountDueNow: 0,
     dueNowCount: 0,
     overdueAmount: 0,
@@ -30,6 +36,8 @@ export function summarizePortfolio(credits: Credit[], today: string): PortfolioS
     dueTodayShare: 0,
     scheduledShare: 0,
     totalCredits: credits.length,
+    healthyCredits: 0,
+    overdueCredits: 0,
     settledCredits: 0,
   };
 
@@ -44,6 +52,8 @@ export function summarizePortfolio(credits: Credit[], today: string): PortfolioS
 
     const pendingAmount = getPendingAmount(credit);
     if (status === 'overdue') {
+      summary.overdueBalance += credit.balance;
+      summary.overdueCredits += 1;
       summary.overdueAmount += pendingAmount;
       summary.dueNowCount += 1;
     } else if (status === 'due') {
@@ -55,6 +65,8 @@ export function summarizePortfolio(credits: Credit[], today: string): PortfolioS
   }
 
   summary.amountDueNow = summary.overdueAmount + summary.dueTodayAmount;
+  summary.healthyBalance = summary.totalBalance - summary.overdueBalance;
+  summary.healthyCredits = summary.totalCredits - summary.overdueCredits - summary.settledCredits;
 
   const totalPending = summary.overdueAmount + summary.dueTodayAmount + summary.scheduledAmount;
   if (totalPending > 0) {

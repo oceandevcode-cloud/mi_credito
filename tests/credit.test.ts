@@ -84,7 +84,7 @@ test('pending amount never exceeds the outstanding balance', () => {
   assert.equal(getPendingAmount({ installment: 500, balance: 900, remainingInstallment: 200 } as Credit), 200);
 });
 
-test('portfolio summary splits due now into overdue and due today', () => {
+test('portfolio summary separates installments due now from outstanding balances and active client counts', () => {
   const credits = [
     { id: 'A', balance: 1000, installment: 100, dueDate: '2026-12-10' },
     { id: 'B', balance: 2000, installment: 200, dueDate: '2026-12-11' },
@@ -97,6 +97,10 @@ test('portfolio summary splits due now into overdue and due today', () => {
   assert.equal(summary.amountDueNow, 300);
   assert.equal(summary.dueNowCount, 2);
   assert.equal(summary.settledCredits, 1);
+  assert.equal(summary.healthyBalance, 5000);
+  assert.equal(summary.healthyCredits, 2);
+  assert.equal(summary.overdueBalance, 1000);
+  assert.equal(summary.overdueCredits, 1);
   assert.ok(Math.abs(summary.overdueShare - 100 / 600) < 1e-9);
   assert.ok(Math.abs(summary.dueTodayShare - 200 / 600) < 1e-9);
   assert.ok(Math.abs(summary.scheduledShare - 300 / 600) < 1e-9);
