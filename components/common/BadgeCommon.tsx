@@ -6,9 +6,14 @@ export type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 
 interface BadgeCommonProps {
   tone?: BadgeTone;
+  variant?: 'label' | 'dot';
   children: ReactNode;
 }
 
-export function BadgeCommon({ tone = 'neutral', children }: BadgeCommonProps) {
-  return <span className={classNames(styles.badge, styles[tone])}>{children}</span>;
+export function BadgeCommon({ tone = 'neutral', variant = 'label', children }: BadgeCommonProps) {
+  return (
+    <span className={classNames(styles.badge, styles[tone], variant === 'dot' && styles.dot)}>
+      {variant === 'dot' ? <span className={styles.visuallyHidden}>{children}</span> : children}
+    </span>
+  );
 }

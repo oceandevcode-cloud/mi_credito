@@ -87,11 +87,11 @@ export function PortfolioTable({
             <select
               className={styles.filterSelect}
               name="asesor"
-              aria-label="Filtrar por asesor"
+              aria-label="Filtrar por ejecutivo"
               value={managerFilters.advisorFilter}
               onChange={event => managerFilters.setAdvisorFilter(event.target.value)}
             >
-              <option value="">Asesores: todos</option>
+              <option value="">Ejecutivos: todos</option>
               {managerFilters.advisors.map(advisor => <option key={advisor}>{advisor}</option>)}
             </select>
             <select
@@ -118,6 +118,7 @@ export function PortfolioTable({
         header={
           <tr>
             <th scope="col">Cliente</th>
+            {managerFilters && <th scope="col" className={styles.executiveColumn}>Ejecutivo</th>}
             <th scope="col" className={managerFilters ? styles.productColumn : undefined}>Producto</th>
             <th scope="col" className={managerFilters ? styles.dateColumn : undefined}>
               {managerFilters ? 'Fecha de pago' : 'Próximo pago'}
@@ -128,7 +129,7 @@ export function PortfolioTable({
             </>}
             <th scope="col" className={managerFilters ? styles.amount : undefined}>Cuota</th>
             <th scope="col" className={managerFilters ? styles.amount : undefined}>Saldo</th>
-            <th scope="col">Estado</th>
+            {!managerFilters && <th scope="col">Estado</th>}
             {!managerFilters && <th scope="col">Acción</th>}
           </tr>
         }
@@ -146,15 +147,20 @@ export function PortfolioTable({
                     type="button"
                     className={styles.rowButton}
                     aria-haspopup="dialog"
+                    title={STATUS_LABELS[status]}
                     onClick={() => setDetailId(credit.id)}
                   >
-                    <span className={tableStyles.cellMain}>{credit.name}</span>
+                    <span className={styles.clientName}>
+                      <span className={tableStyles.cellMain}>{credit.name}</span>
+                      <CreditStatusBadge status={status} variant="dot" />
+                    </span>
                     <span className={tableStyles.cellMuted}>
-                      {credit.id} · {credit.bank ?? 'Sin sucursal'} · {credit.promoter ?? 'Sin asesor'}
+                      {credit.id} · {credit.bank ?? 'Sin sucursal'}
                     </span>
                   </button>
                 ) : <PersonCellCommon name={credit.name} meta={credit.id} />}
               </td>
+              {managerFilters && <td data-label="Ejecutivo">{credit.promoter ?? 'Sin asignar'}</td>}
               <td data-label="Producto">{credit.product}</td>
               <td data-label={managerFilters ? 'Fecha de pago' : 'Próximo pago'} className={tableStyles.numeric}>
                 {hasPendingBalance && credit.dueDate ? (
@@ -173,9 +179,9 @@ export function PortfolioTable({
               <td data-label="Saldo" className={classNames(tableStyles.numeric, managerFilters && styles.amount)}>
                 <span className={tableStyles.cellMain}>{formatCurrency(credit.balance)}</span>
               </td>
-              <td data-label={managerFilters ? undefined : 'Estado'} className={managerFilters ? styles.statusCell : undefined}>
+              {!managerFilters && <td data-label="Estado">
                 <CreditStatusBadge status={status} />
-              </td>
+              </td>}
               {!managerFilters && <td>
                 {hasPendingBalance && (
                   <ButtonCommon

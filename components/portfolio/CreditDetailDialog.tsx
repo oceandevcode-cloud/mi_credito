@@ -47,7 +47,7 @@ export function CreditDetailDialog({ credit, today, lastPaymentDate, onClose, on
           <dl className={styles.details}>
             <div><dt>Saldo</dt><dd>{formatCurrency(credit.balance)}</dd></div>
             <div><dt>Cuota pendiente</dt><dd>{formatCurrency(getPendingAmount(credit))}</dd></div>
-            <div><dt>Asesor</dt><dd>{credit.promoter ?? 'Sin asesor'}</dd></div>
+            <div><dt>Ejecutivo</dt><dd>{credit.promoter ?? 'Sin asignar'}</dd></div>
             <div><dt>Sucursal</dt><dd>{credit.bank ?? 'Sin sucursal'}</dd></div>
             <div><dt>Producto</dt><dd>{credit.product}</dd></div>
             <div><dt>N.º de pago</dt><dd>{credit.paymentNumber ?? '—'}</dd></div>
