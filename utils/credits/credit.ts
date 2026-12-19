@@ -1,0 +1,88 @@
+import type { Credit, CreditStatus } from '@/types/credit';
+import type { RoleScope } from '@/types/roles';
+
+export function isBusinessDay(date: string, holidays: string[]): boolean {
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return weekday >= 1 && weekday <= 5 && !holidays.includes(date);
+}
+
+export function calculateInstallment(principal: number, ratePerThousand: number): number {
+  return Math.round((Math.round(principal * 100) * ratePerThousand) / 1000) / 100;
+}
+
+export function nextPaymentDate(date: string, intervalDays: number, holidays: string[]): string {
+  const nextDate = new Date(`${date}T00:00:00Z`);
+  nextDate.setUTCDate(nextDate.getUTCDate() + intervalDays);
+
+  while (!isBusinessDay(nextDate.toISOString().slice(0, 10), holidays)) {
+    nextDate.setUTCDate(nextDate.getUTCDate() + 1);
+  }
+
+  return nextDate.toISOString().slice(0, 10);
+}
+
+export function getCreditStatus(credit: Credit, today: string): CreditStatus {
+  if (!credit.balance) return 'settled';
+  if (!credit.dueDate || credit.dueDate < today) return 'overdue';
+  return credit.dueDate === today ? 'due' : 'scheduled';
+}
+
+export function getPendingAmount(credit: Credit): number {
+  return Math.min(credit.remainingInstallment ?? credit.installment, credit.balance);
+}
+
+function matchesScope(item: Pick<Credit, 'promoter' | 'bank'>, scope: RoleScope): boolean {
+  if (scope.type === 'all') return true;
+  if (scope.type === 'promoter') return item.promoter === scope.promoterName;
+  if (scope.type === 'bank') return item.bank === scope.bank;
+  return false;
+}
+
+export function filterByScope<T extends Pick<Credit, 'promoter' | 'bank'>>(items: T[], scope: RoleScope): T[] {
+  return items.filter(item => matchesScope(item, scope));
+}
+
+export function creditsForScope(
+  credits: Credit[],
+  scope: RoleScope,
+): { active: Credit[]; requests: Credit[] } {
+  const visibleCredits = filterByScope(credits, scope);
+  return {
+    active: visibleCredits.filter(credit => !credit.pending),
+    requests: visibleCredits.filter(credit => credit.pending),
+  };
+}
+
+export function activateCredit(
+  credit: Credit,
+  today: string,
+  intervalDays: number,
+  holidays: string[],
+): Credit {
+  if (!credit.pending) return credit;
+
+  const requestedStartDate = credit.startDate ?? today;
+  const startDate = requestedStartDate < today ? today : requestedStartDate;
+
+  return {
+    ...credit,
+    pending: false,
+    dueDate: nextPaymentDate(startDate, intervalDays, holidays),
+  };
+}
+
+export function normalizeCurp(value: string): string {
+  return value.trim().toUpperCase();
+}
+
+export function isValidCurp(value: string): boolean {
+  return /^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/.test(normalizeCurp(value));
+}
+
+export function isValidPhone(value: string): boolean {
+  return /^\d{10}$/.test(value.trim());
+}
+
+export function isValidPostalCode(value: string): boolean {
+  return /^\d{5}$/.test(value.trim());
+}

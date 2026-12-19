@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import type { Credit } from '../types/credit.ts';
+import {
+  activateCredit,
+  calculateInstallment,
+  creditsForScope,
+  filterByScope,
+  getCreditStatus,
+  getPendingAmount,
+  isBusinessDay,
+  isValidCurp,
+  isValidPhone,
+  isValidPostalCode,
+  nextPaymentDate,
+} from '../utils/credits/credit.ts';
+import { summarizePortfolio } from '../utils/portfolio/summarizePortfolio.ts';
+
+test('calculateInstallment rounds to cents', () => {
+  assert.equal(calculateInstallment(3500, 50), 175);
+  assert.equal(calculateInstallment(3000, 50) * 28, 4200);
+  assert.equal(calculateInstallment(1000.1, 50), 50.01);
+});
+
+test('business days skip weekends and holidays', () => {
+  assert.equal(isBusinessDay('2026-12-25', ['2026-12-25']), false);
+  assert.equal(isBusinessDay('2026-12-26', []), false);
+  assert.equal(isBusinessDay('2026-12-28', []), true);
+  assert.equal(nextPaymentDate('2026-12-18', 7, ['2026-12-25']), '2026-12-28');
+  assert.equal(nextPaymentDate('2026-12-18', 14, ['2027-01-01']), '2027-01-04');
+  assert.equal(nextPaymentDate('2026-12-24', 1, ['2026-12-25']), '2026-12-28');
+});
+
+test('scope filters credits by promoter, bank or all', () => {
+  const request = { id: 'MC-1', promoter: 'Ana Ruiz', bank: 'Choapas', pending: true, startDate: '2026-12-17' } as Credit;
+  const otherCredit = { id: 'MC-2', promoter: 'Luis Vega', bank: 'Agua Dulce' } as Credit;
+  const promoterScope = { type: 'promoter' as const, promoterName: 'Ana Ruiz' };
+  const bankScope = { type: 'bank' as const, bank: 'Agua Dulce' };
+
+  assert.deepEqual(creditsForScope([request, otherCredit], promoterScope), { active: [], requests: [request] });
+  assert.deepEqual(creditsForScope([request, otherCredit], { type: 'all' }), { active: [otherCredit], requests: [request] });
+  assert.deepEqual(filterByScope([request, otherCredit], bankScope), [otherCredit]);
+});
+
+test('activating a pending credit sets its first due date', () => {
+  const request = { id: 'MC-1', promoter: 'Ana Ruiz', bank: 'Choapas', pending: true, startDate: '2026-12-17' } as Credit;
+  const activated = activateCredit(request, '2026-12-18', 7, ['2026-12-25']);
+
+  assert.equal(activated.dueDate, '2026-12-28');
+  assert.equal(activated.pending, false);
+  assert.equal(activateCredit(activated, '2026-12-18', 7, []), activated);
+});
+
+test('credit status is derived from balance and due date', () => {
+  const today = '2026-12-11';
+  assert.equal(getCreditStatus({ balance: 0, dueDate: '2026-12-10' } as Credit, today), 'settled');
+  assert.equal(getCreditStatus({ balance: 100, dueDate: '2026-12-10' } as Credit, today), 'overdue');
+  assert.equal(getCreditStatus({ balance: 100, dueDate: today } as Credit, today), 'due');
+  assert.equal(getCreditStatus({ balance: 100, dueDate: '2026-12-12' } as Credit, today), 'scheduled');
+});
+
+test('pending amount never exceeds the outstanding balance', () => {
+  assert.equal(getPendingAmount({ installment: 500, balance: 300 } as Credit), 300);
+  assert.equal(getPendingAmount({ installment: 500, balance: 900, remainingInstallment: 200 } as Credit), 200);
+});
+
+test('portfolio summary splits due now into overdue and due today', () => {
+  const credits = [
+    { id: 'A', balance: 1000, installment: 100, dueDate: '2026-12-10' },
+    { id: 'B', balance: 2000, installment: 200, dueDate: '2026-12-11' },
+    { id: 'C', balance: 3000, installment: 300, dueDate: '2026-12-14' },
+    { id: 'D', balance: 0, installment: 50, dueDate: '2026-12-10' },
+  ] as Credit[];
+  const summary = summarizePortfolio(credits, '2026-12-11');
+
+  assert.equal(summary.totalBalance, 6000);
+  assert.equal(summary.amountDueNow, 300);
+  assert.equal(summary.dueNowCount, 2);
+  assert.equal(summary.settledCredits, 1);
+  assert.ok(Math.abs(summary.overdueShare - 100 / 600) < 1e-9);
+  assert.ok(Math.abs(summary.dueTodayShare - 200 / 600) < 1e-9);
+  assert.ok(Math.abs(summary.scheduledShare - 300 / 600) < 1e-9);
+});
+
+test('validators accept CURP, 10-digit phone and 5-digit postal code', () => {
+  assert.equal(isValidCurp('ABCD900101HABXYZ12'), true);
+  assert.equal(isValidCurp('abc'), false);
+  assert.equal(isValidPhone('9611234567'), true);
+  assert.equal(isValidPhone('123'), false);
+  assert.equal(isValidPostalCode('29000'), true);
+  assert.equal(isValidPostalCode('123'), false);
+});
