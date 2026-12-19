@@ -45,6 +45,8 @@
 }
 
 .badge.dot {
+  --badge-accent: color-mix(in srgb, var(--badge-surface) 25%, currentColor);
+
   flex: 0 0 auto;
   justify-content: center;
   width: 12px;
@@ -57,7 +59,7 @@
   flex: 0 0 8px;
   width: 8px;
   height: 8px;
-  background: var(--badge-surface);
+  background: var(--badge-accent);
 }
 
 .visuallyHidden {

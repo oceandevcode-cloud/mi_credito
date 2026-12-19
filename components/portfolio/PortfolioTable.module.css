@@ -103,9 +103,9 @@
   position: absolute;
   inset-block: 1px;
   inset-inline-start: 0;
-  width: 3px;
+  width: 4px;
   border-radius: var(--radius-pill);
-  background: var(--badge-surface);
+  background: var(--badge-accent);
   pointer-events: none;
   content: '';
 }
