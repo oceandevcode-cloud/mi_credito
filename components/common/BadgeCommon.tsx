@@ -13,7 +13,12 @@ interface BadgeCommonProps {
 export function BadgeCommon({ tone = 'neutral', variant = 'label', children }: BadgeCommonProps) {
   return (
     <span className={classNames(styles.badge, styles[tone], variant === 'dot' && styles.dot)}>
-      {variant === 'dot' ? <span className={styles.visuallyHidden}>{children}</span> : children}
+      {variant === 'dot' ? (
+        <>
+          <span className={styles.marker} aria-hidden="true">{tone === 'danger' ? '!' : null}</span>
+          <span className={styles.visuallyHidden}>{children}</span>
+        </>
+      ) : children}
     </span>
   );
 }

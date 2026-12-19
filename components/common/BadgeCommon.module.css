@@ -45,13 +45,33 @@
 
 .badge.dot {
   flex: 0 0 auto;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
   padding: 0;
-  background: transparent;
 }
 
 .dot::before {
-  width: 8px;
-  height: 8px;
+  display: none;
+}
+
+.marker {
+  display: grid;
+  place-items: center;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.danger .marker {
+  width: 14px;
+  height: 14px;
+  background: var(--color-chili-ink);
+  color: var(--color-surface);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .visuallyHidden {

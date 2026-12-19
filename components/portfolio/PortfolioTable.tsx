@@ -150,12 +150,12 @@ export function PortfolioTable({
                     title={STATUS_LABELS[status]}
                     onClick={() => setDetailId(credit.id)}
                   >
-                    <span className={styles.clientName}>
+                    <CreditStatusBadge status={status} variant="dot" />
+                    <span className={styles.clientInfo}>
                       <span className={tableStyles.cellMain}>{credit.name}</span>
-                      <CreditStatusBadge status={status} variant="dot" />
-                    </span>
-                    <span className={tableStyles.cellMuted}>
-                      {credit.id} · {credit.bank ?? 'Sin sucursal'}
+                      <span className={tableStyles.cellMuted}>
+                        {credit.id} · {credit.bank ?? 'Sin sucursal'}
+                      </span>
                     </span>
                   </button>
                 ) : <PersonCellCommon name={credit.name} meta={credit.id} />}
