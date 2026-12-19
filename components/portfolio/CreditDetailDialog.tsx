@@ -56,7 +56,7 @@ export function CreditDetailDialog({ credit, today, lastPaymentDate, onClose, on
             <div><dt>Ejecutivo</dt><dd>{credit.promoter ?? 'Sin asignar'}</dd></div>
             <div><dt>Sucursal</dt><dd>{credit.bank ?? 'Sin sucursal'}</dd></div>
             <div><dt>Producto</dt><dd>{credit.product}</dd></div>
-            <div><dt>Plazo</dt><dd>{credit.term == null ? '—' : `${credit.term} pagos`}</dd></div>
+            <div><dt>Plazo</dt><dd>{credit.term ?? '—'}</dd></div>
             <div><dt>N.º de pago</dt><dd>{credit.paymentNumber ?? '—'}</dd></div>
             <div>
               <dt>Fecha programada</dt>

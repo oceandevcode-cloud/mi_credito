@@ -167,7 +167,7 @@ export function PortfolioTable({
               <td data-label="Producto">{credit.product}</td>
               {managerFilters && (
                 <td data-label="Plazo" className={tableStyles.numeric}>
-                  {credit.term == null ? '—' : `${credit.term} pagos`}
+                  {credit.term ?? '—'}
                 </td>
               )}
               <td data-label={managerFilters ? 'Fecha de pago' : 'Próximo pago'} className={tableStyles.numeric}>
