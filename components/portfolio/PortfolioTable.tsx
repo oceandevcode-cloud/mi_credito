@@ -120,6 +120,7 @@ export function PortfolioTable({
             <th scope="col">Cliente</th>
             {managerFilters && <th scope="col" className={styles.executiveColumn}>Ejecutivo</th>}
             <th scope="col" className={managerFilters ? styles.productColumn : undefined}>Producto</th>
+            {managerFilters && <th scope="col" className={styles.countColumn}>Plazo</th>}
             <th scope="col" className={managerFilters ? styles.dateColumn : undefined}>
               {managerFilters ? 'Fecha de pago' : 'Próximo pago'}
             </th>
@@ -162,6 +163,11 @@ export function PortfolioTable({
               </td>
               {managerFilters && <td data-label="Ejecutivo">{credit.promoter ?? 'Sin asignar'}</td>}
               <td data-label="Producto">{credit.product}</td>
+              {managerFilters && (
+                <td data-label="Plazo" className={tableStyles.numeric}>
+                  {credit.term == null ? '—' : `${credit.term} pagos`}
+                </td>
+              )}
               <td data-label={managerFilters ? 'Fecha de pago' : 'Próximo pago'} className={tableStyles.numeric}>
                 {hasPendingBalance && credit.dueDate ? (
                   <time dateTime={credit.dueDate}>{formatShortDate(credit.dueDate)}</time>
