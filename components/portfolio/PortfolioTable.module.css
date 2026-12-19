@@ -80,6 +80,10 @@
   min-width: 0;
 }
 
+.branchName {
+  display: block;
+}
+
 .rowStatus::after {
   position: absolute;
   inset-block: 1px;

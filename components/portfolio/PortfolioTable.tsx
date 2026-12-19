@@ -115,7 +115,7 @@ export function PortfolioTable({
         footer={`Mostrando ${credits.length} de ${totalCount} créditos`}
         header={
           <tr>
-            <th scope="col">{managerFilters ? 'Cliente / Folio' : 'Cliente'}</th>
+            <th scope="col">Cliente</th>
             {managerFilters && <th scope="col" className={styles.executiveColumn}>Ejecutivo</th>}
             <th scope="col" className={managerFilters ? styles.productColumn : undefined}>Producto</th>
             {managerFilters && <th scope="col" className={styles.countColumn}>Plazo</th>}
@@ -153,7 +153,8 @@ export function PortfolioTable({
                     <span className={styles.clientInfo}>
                       <span className={tableStyles.cellMain}>{credit.name}</span>
                       <span className={tableStyles.cellMuted}>
-                        {credit.id} · {credit.bank ?? 'Sin sucursal'}
+                        {credit.id}
+                        <span className={styles.branchName}>{credit.bank ?? 'Sin sucursal'}</span>
                       </span>
                     </span>
                   </button>
