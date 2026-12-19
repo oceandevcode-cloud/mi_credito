@@ -150,7 +150,7 @@ export function PortfolioTable({
                     title={STATUS_LABELS[status]}
                     onClick={() => setDetailId(credit.id)}
                   >
-                    <CreditStatusBadge status={status} variant="dot" />
+                    <CreditStatusBadge status={status} variant="dot" className={styles.rowStatus} />
                     <span className={styles.clientInfo}>
                       <span className={tableStyles.cellMain}>{credit.name}</span>
                       <span className={tableStyles.cellMuted}>

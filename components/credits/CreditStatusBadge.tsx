@@ -12,8 +12,9 @@ const STATUS_TONES: Record<CreditStatus, BadgeTone> = {
 interface CreditStatusBadgeProps {
   status: CreditStatus;
   variant?: 'label' | 'dot';
+  className?: string;
 }
 
-export function CreditStatusBadge({ status, variant }: CreditStatusBadgeProps) {
-  return <BadgeCommon tone={STATUS_TONES[status]} variant={variant}>{STATUS_LABELS[status]}</BadgeCommon>;
+export function CreditStatusBadge({ status, variant, className }: CreditStatusBadgeProps) {
+  return <BadgeCommon tone={STATUS_TONES[status]} variant={variant} className={className}>{STATUS_LABELS[status]}</BadgeCommon>;
 }

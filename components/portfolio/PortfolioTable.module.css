@@ -99,6 +99,17 @@
   min-width: 0;
 }
 
+.rowStatus::after {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+  pointer-events: none;
+  content: '';
+}
+
 /* Extend the native button's pointer target across the row. */
 .rowButton::after {
   position: absolute;
