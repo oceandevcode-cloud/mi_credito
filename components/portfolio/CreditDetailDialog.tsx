@@ -14,9 +14,10 @@ interface CreditDetailDialogProps {
   today: string;
   lastPaymentDate?: string;
   onClose: () => void;
+  onCollect: (credit: Credit) => void;
 }
 
-export function CreditDetailDialog({ credit, today, lastPaymentDate, onClose }: CreditDetailDialogProps) {
+export function CreditDetailDialog({ credit, today, lastPaymentDate, onClose, onCollect }: CreditDetailDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -60,6 +61,16 @@ export function CreditDetailDialog({ credit, today, lastPaymentDate, onClose }: 
               <dd>{lastPaymentDate ? <time dateTime={lastPaymentDate}>{formatLongDate(lastPaymentDate)}</time> : 'Sin registro'}</dd>
             </div>
           </dl>
+          {credit.balance > 0 && (
+            <div className={styles.actions}>
+              <ButtonCommon variant="primary" onClick={() => {
+                dialogRef.current?.close();
+                onCollect(credit);
+              }}>
+                Cobrar
+              </ButtonCommon>
+            </div>
+          )}
         </>
       )}
     </dialog>

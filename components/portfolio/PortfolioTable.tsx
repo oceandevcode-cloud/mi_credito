@@ -123,7 +123,7 @@ export function PortfolioTable({
             {!managerFilters && <th scope="col">Cuota</th>}
             <th scope="col" className={managerFilters ? styles.amount : undefined}>Saldo</th>
             <th scope="col">Estado</th>
-            <th scope="col">Acción</th>
+            {!managerFilters && <th scope="col">Acción</th>}
           </tr>
         }
       >
@@ -134,13 +134,17 @@ export function PortfolioTable({
           return (
             <tr key={credit.id}>
               <td>
-                <PersonCellCommon
-                  name={credit.name}
-                  showInitials={!managerFilters}
-                  meta={managerFilters
-                    ? `${credit.id} · ${credit.bank ?? 'Sin sucursal'}`
-                    : credit.id}
-                />
+                {managerFilters ? (
+                  <button
+                    type="button"
+                    className={styles.rowButton}
+                    aria-haspopup="dialog"
+                    onClick={() => setDetailId(credit.id)}
+                  >
+                    <span className={tableStyles.cellMain}>{credit.name}</span>
+                    <span className={tableStyles.cellMuted}>{credit.id} · {credit.bank ?? 'Sin sucursal'}</span>
+                  </button>
+                ) : <PersonCellCommon name={credit.name} meta={credit.id} />}
               </td>
               {!managerFilters && <td data-label="Producto">{credit.product}</td>}
               <td data-label={managerFilters ? 'Fecha de pago' : 'Próximo pago'} className={tableStyles.numeric}>
@@ -157,17 +161,12 @@ export function PortfolioTable({
               <td data-label={managerFilters ? undefined : 'Estado'} className={managerFilters ? styles.statusCell : undefined}>
                 <CreditStatusBadge status={status} />
               </td>
-              <td className={managerFilters ? styles.actionCell : undefined}>
-                {managerFilters && (
-                  <ButtonCommon size="small" variant="ghost" aria-label={`Ver detalle de ${credit.name}`} onClick={() => setDetailId(credit.id)}>
-                    Ver detalle
-                  </ButtonCommon>
-                )}
+              {!managerFilters && <td>
                 {hasPendingBalance && (
                   <ButtonCommon
                     variant="ghost"
                     size="small"
-                    icon={managerFilters ? undefined : 'arrow'}
+                    icon="arrow"
                     iconPosition="end"
                     aria-label={`Cobrar a ${credit.name}`}
                     onClick={() => onCollect(credit)}
@@ -175,7 +174,7 @@ export function PortfolioTable({
                     Cobrar
                   </ButtonCommon>
                 )}
-              </td>
+              </td>}
             </tr>
           );
         })}
@@ -186,6 +185,7 @@ export function PortfolioTable({
           today={today}
           lastPaymentDate={detailId ? lastPaymentDates.get(detailId) : undefined}
           onClose={() => setDetailId(null)}
+          onCollect={onCollect}
         />
       )}
     </PanelCommon>
