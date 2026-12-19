@@ -53,6 +53,8 @@ export function PortfolioTable({
 }: PortfolioTableProps) {
   const [detailId, setDetailId] = useState<string | null>(null);
   const detailCredit = credits.find(credit => credit.id === detailId);
+  const paymentLabel = managerFilters ? 'Pago moda' : 'Cuota';
+  const balanceLabel = managerFilters ? 'Cartera actual' : 'Saldo';
 
   return (
     <PanelCommon aria-label="Créditos de clientes" className={managerFilters ? styles.managerPanel : undefined}>
@@ -128,8 +130,8 @@ export function PortfolioTable({
               <th scope="col" className={styles.countColumn}>N.º de pago</th>
               <th scope="col" className={styles.countColumn}>Días de atraso</th>
             </>}
-            <th scope="col" className={managerFilters ? styles.amount : undefined}>Cuota</th>
-            <th scope="col" className={managerFilters ? styles.amount : undefined}>Saldo</th>
+            <th scope="col" className={managerFilters ? styles.amount : undefined}>{paymentLabel}</th>
+            <th scope="col" className={managerFilters ? styles.amount : undefined}>{balanceLabel}</th>
             {!managerFilters && <th scope="col">Estado</th>}
             {!managerFilters && <th scope="col">Acción</th>}
           </tr>
@@ -179,10 +181,10 @@ export function PortfolioTable({
                   {daysOverdue ?? '—'}
                 </td>
               </>}
-              <td data-label="Cuota" className={classNames(tableStyles.numeric, managerFilters && styles.amount)}>
+              <td data-label={paymentLabel} className={classNames(tableStyles.numeric, managerFilters && styles.amount)}>
                 {formatCurrency(getPendingAmount(credit))}
               </td>
-              <td data-label="Saldo" className={classNames(tableStyles.numeric, managerFilters && styles.amount)}>
+              <td data-label={balanceLabel} className={classNames(tableStyles.numeric, managerFilters && styles.amount)}>
                 <span className={tableStyles.cellMain}>{formatCurrency(credit.balance)}</span>
               </td>
               {!managerFilters && <td data-label="Estado">
