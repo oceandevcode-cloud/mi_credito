@@ -46,12 +46,14 @@
 .badge.dot {
   flex: 0 0 auto;
   justify-content: center;
-  width: 20px;
+  width: 12px;
   height: 20px;
   padding: 0;
+  background: transparent;
 }
 
 .dot::before {
+  flex: 0 0 8px;
   width: 8px;
   height: 8px;
 }
