@@ -140,11 +140,17 @@ tests/                        # unit tests
 ## 6. UI & design
 
 - **Direction:** modern, clean and trustworthy for a Mexican lending team — professional but warm, and comfortable on a phone (promoters use it in the field). Avoid generic AI-template looks (default SaaS cards, purple gradients, random glassmorphism).
+- **Always responsive on mobile — every screen, without exception:** promoters use the app in the field, so every page, section, form, table, dialog and state (empty, error, loading) must work on a phone from the start, not as a later fix. Build mobile-first and verify each screen at ~390 px wide:
+  - No horizontal page overflow; content fits the viewport.
+  - Navigation reachable via the mobile menu/drawer (Escape closes it and returns focus).
+  - Tables adapt (labeled cards on narrow screens or scroll contained inside their panel, never the whole page).
+  - Touch targets ≥ 44 px, readable text, forms usable in one column and dialogs/modals fit the viewport.
+  - A screen that only works on desktop or tablet is not finished.
 - **Before designing or redesigning**, load `frontend-design` and produce a short plan first: palette (4–6 named colors), typography, layout sketch and principles. Get approval on the direction before touching many screens. Use only this one direction skill to avoid conflicting taste rules.
 - **Design tokens live in `app/globals.css`** as CSS variables (`--color-*`, `--space-*`, `--radius-*`, `--font-*`). Components consume tokens; avoid hardcoded hex values and one-off spacing.
 - **Review before shipping UI:** load `web-design-guidelines` and fix the `file:line` findings it reports (accessibility, focus states, labels, contrast, motion, touch targets).
-- Minimum quality bar: visible keyboard focus, real labels on inputs (not placeholder-only), `aria-label` on icon buttons, disabled/pending states, `prefers-reduced-motion` respected, realistic Spanish/MXN copy (no Lorem ipsum).
-- Redesign one section at a time, verify in the browser (desktop and ~390 px mobile), then move to the next.
+- Minimum quality bar: visible keyboard focus, real labels on inputs (not placeholder-only), `aria-label` on icon buttons, disabled/pending states, `prefers-reduced-motion` respected, realistic Spanish/MXN copy (no Lorem ipsum), and **mobile responsiveness verified at ~390 px with zero horizontal overflow**.
+- Redesign one section at a time, verify in the browser (desktop and ~390 px mobile) before committing, then move to the next. Include the mobile check in any UI task's definition of done.
 
 ## 7. Supabase basics
 
