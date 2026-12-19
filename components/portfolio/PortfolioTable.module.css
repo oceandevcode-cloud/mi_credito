@@ -40,10 +40,19 @@
   border-radius: var(--radius-md);
 }
 
+.managerTable table {
+  font-size: 14.5px;
+}
+
 .managerTable :is(th, td) {
   padding-inline: var(--space-2);
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.managerTable th {
+  font-size: 13px;
+  overflow-wrap: normal;
 }
 
 .managerTable td {
@@ -78,6 +87,10 @@
 
 .clientInfo {
   min-width: 0;
+}
+
+.clientInfo small {
+  font-size: 13px;
 }
 
 .rowStatus::after {
@@ -116,26 +129,15 @@
 }
 
 @media (min-width: 721px) {
-  .managerTable table {
-    table-layout: fixed;
+  .managerTable td.amount {
+    white-space: nowrap;
+    overflow-wrap: normal;
   }
+}
 
-  .managerTable th.productColumn,
-  .managerTable th.dateColumn {
-    width: 9%;
-  }
-
-  .managerTable th.countColumn {
-    width: 7%;
-  }
-
-  .managerTable th.amount {
-    width: 10.5%;
-  }
-
-  .managerTable th.executiveColumn,
-  .managerTable th.branchColumn {
-    width: 10%;
+@media (min-width: 721px) and (max-width: 1160px) {
+  .managerTable :is(th, td) {
+    padding-inline: var(--space-1);
   }
 }
 
@@ -182,7 +184,19 @@
     grid-column: 1 / 4;
   }
 
+  .managerTable tbody td[data-label]::before {
+    font-size: 12px;
+  }
+
   .managerTable .amount {
     text-align: start;
+  }
+}
+
+@media (max-width: 360px) {
+  .managerTable tbody tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(74px, 1fr);
+    padding-inline: var(--space-2);
+    column-gap: var(--space-1);
   }
 }

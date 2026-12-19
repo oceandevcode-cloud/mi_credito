@@ -116,16 +116,16 @@ export function PortfolioTable({
         header={
           <tr>
             <th scope="col">Cliente</th>
-            {managerFilters && <th scope="col" className={styles.executiveColumn}>Ejecutivo</th>}
-            {managerFilters && <th scope="col" className={styles.branchColumn}>Sucursal</th>}
-            <th scope="col" className={managerFilters ? styles.productColumn : undefined}>Producto</th>
-            {managerFilters && <th scope="col" className={styles.countColumn}>Plazo</th>}
-            <th scope="col" className={managerFilters ? styles.dateColumn : undefined}>
+            {managerFilters && <th scope="col">Ejecutivo</th>}
+            {managerFilters && <th scope="col">Sucursal</th>}
+            <th scope="col">Producto</th>
+            {managerFilters && <th scope="col">Plazo</th>}
+            <th scope="col">
               {managerFilters ? 'Fecha de pago' : 'Próximo pago'}
             </th>
             {managerFilters && <>
-              <th scope="col" className={styles.countColumn}>N.º de pago</th>
-              <th scope="col" className={styles.countColumn}>Días de atraso</th>
+              <th scope="col">N.º de pago</th>
+              <th scope="col">Días de atraso</th>
             </>}
             <th scope="col" className={managerFilters ? styles.amount : undefined}>{paymentLabel}</th>
             <th scope="col" className={managerFilters ? styles.amount : undefined}>{balanceLabel}</th>
@@ -153,7 +153,7 @@ export function PortfolioTable({
                     <CreditStatusBadge status={status} variant="dot" className={styles.rowStatus} />
                     <span className={styles.clientInfo}>
                       <span className={tableStyles.cellMain}>{credit.name}</span>
-                      <span className={tableStyles.cellMuted}>{credit.id}</span>
+                      <small className={tableStyles.cellMuted}>{credit.id}</small>
                     </span>
                   </button>
                 ) : <PersonCellCommon name={credit.name} meta={credit.id} />}
