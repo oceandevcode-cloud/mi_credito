@@ -10,6 +10,7 @@ import { TableCommon } from '@/components/common/TableCommon';
 import tableStyles from '@/components/common/TableCommon.module.css';
 import { CreditStatusBadge } from '@/components/credits/CreditStatusBadge';
 import { CreditDetailDialog } from '@/components/portfolio/CreditDetailDialog';
+import { PortfolioSelectFilter } from '@/components/portfolio/PortfolioSelectFilter';
 import { STATUS_LABELS, STATUS_OPTIONS } from '@/constants/credits/creditStatus';
 import { formatCurrency } from '@/utils/common/formatCurrency';
 import { formatLongDate, formatShortDate } from '@/utils/common/formatDate';
@@ -69,43 +70,38 @@ export function PortfolioTable({
           placeholder={managerFilters ? 'Cliente o folio…' : 'Buscar cliente o folio…'}
           value={searchQuery}
           onChange={onSearchChange}
+          className={managerFilters ? styles.managerSearch : undefined}
         />
-        <select
-          className={styles.filterSelect}
+        <PortfolioSelectFilter
           name="estado"
-          aria-label="Filtrar por estado"
+          label="Estatus"
           value={statusFilter}
-          onChange={event => onStatusChange(event.target.value as CreditStatusFilter)}
+          onChange={value => onStatusChange(STATUS_OPTIONS.find(status => status === value) ?? '')}
         >
-          <option value="">{managerFilters ? 'Estados: todos' : 'Todos los estados'}</option>
           {STATUS_OPTIONS.map(status => (
             <option key={status} value={status}>
               {STATUS_LABELS[status]}
             </option>
           ))}
-        </select>
+        </PortfolioSelectFilter>
         {managerFilters && (
           <>
-            <select
-              className={styles.filterSelect}
+            <PortfolioSelectFilter
               name="asesor"
-              aria-label="Filtrar por ejecutivo"
+              label="Ejecutivo"
               value={managerFilters.advisorFilter}
-              onChange={event => managerFilters.setAdvisorFilter(event.target.value)}
+              onChange={managerFilters.setAdvisorFilter}
             >
-              <option value="">Ejecutivos: todos</option>
               {managerFilters.advisors.map(advisor => <option key={advisor}>{advisor}</option>)}
-            </select>
-            <select
-              className={styles.filterSelect}
+            </PortfolioSelectFilter>
+            <PortfolioSelectFilter
               name="sucursal"
-              aria-label="Filtrar por sucursal"
+              label="Sucursal"
               value={managerFilters.branchFilter}
-              onChange={event => managerFilters.setBranchFilter(event.target.value)}
+              onChange={managerFilters.setBranchFilter}
             >
-              <option value="">Sucursales: todas</option>
               {managerFilters.banks.map(bank => <option key={bank}>{bank}</option>)}
-            </select>
+            </PortfolioSelectFilter>
           </>
         )}
       </div>
@@ -119,7 +115,7 @@ export function PortfolioTable({
         footer={`Mostrando ${credits.length} de ${totalCount} créditos`}
         header={
           <tr>
-            <th scope="col">Cliente</th>
+            <th scope="col">{managerFilters ? 'Cliente / Folio' : 'Cliente'}</th>
             {managerFilters && <th scope="col" className={styles.executiveColumn}>Ejecutivo</th>}
             <th scope="col" className={managerFilters ? styles.productColumn : undefined}>Producto</th>
             {managerFilters && <th scope="col" className={styles.countColumn}>Plazo</th>}
@@ -143,7 +139,7 @@ export function PortfolioTable({
           const daysOverdue = getDaysOverdue(credit, today);
 
           return (
-            <tr key={credit.id}>
+            <tr key={credit.id} data-overdue={managerFilters && status === 'overdue' ? true : undefined}>
               <td>
                 {managerFilters ? (
                   <button
