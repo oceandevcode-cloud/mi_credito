@@ -3,7 +3,7 @@
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   flex: 0 0 auto;
   margin-bottom: var(--space-2);
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--color-portfolio-panel);
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-panel);
@@ -25,26 +25,26 @@
 
 .totals {
   align-content: center;
-  background: var(--color-forest);
+  background: var(--color-portfolio-panel);
 }
 
 .health {
-  background: var(--color-surface-muted);
+  background: var(--color-portfolio-panel-raised);
+  border-inline-start: 1px solid color-mix(in srgb, var(--color-portfolio-caption) 18%, transparent);
 }
 
 .summary dt {
-  color: var(--color-ink);
+  color: var(--color-portfolio-caption);
   font-size: 13px;
   font-weight: 600;
 }
 
-.totals dt,
 .totals .note {
-  color: var(--color-surface-muted);
+  color: var(--color-portfolio-caption);
 }
 
 .amount {
-  color: var(--color-forest);
+  color: var(--color-portfolio-healthy);
   font-family: var(--font-display);
   font-size: clamp(17px, 2vw, 24px);
   font-weight: 750;
@@ -54,16 +54,16 @@
 }
 
 .pending .amount {
-  color: var(--color-maize);
+  color: var(--color-portfolio-pending);
 }
 
 .total .amount {
-  color: var(--color-surface);
+  color: var(--color-canvas);
   font-size: clamp(20px, 2.4vw, 28px);
 }
 
 .overdue .amount {
-  color: var(--color-chili-ink);
+  color: var(--color-portfolio-overdue);
 }
 
 .note {
@@ -80,6 +80,7 @@
 }
 
 .count dt {
+  color: var(--color-canvas);
   font-size: 14px;
   font-weight: 650;
 }
@@ -88,8 +89,8 @@
   min-width: 24px;
   padding-inline: var(--space-1);
   border-radius: var(--radius-pill);
-  background: var(--color-leaf-soft);
-  color: var(--color-leaf-strong);
+  background: color-mix(in srgb, var(--color-portfolio-healthy) 16%, transparent);
+  color: var(--color-portfolio-healthy);
   font-size: 14px;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
@@ -98,8 +99,8 @@
 }
 
 .overdue .count dd {
-  background: var(--color-chili-soft);
-  color: var(--color-chili-ink);
+  background: color-mix(in srgb, var(--color-portfolio-overdue) 16%, transparent);
+  color: var(--color-portfolio-overdue);
 }
 
 .balanceBar {
@@ -108,8 +109,8 @@
   height: 18px;
   overflow: hidden;
   border-radius: var(--radius-pill);
-  background: var(--color-line);
-  color: var(--color-surface);
+  background: var(--color-portfolio-panel);
+  color: var(--color-portfolio-panel);
   font-size: 11px;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
@@ -123,16 +124,25 @@
 }
 
 .healthySegment {
-  background: var(--color-leaf-strong);
+  background: var(--color-portfolio-healthy);
 }
 
 .overdueSegment {
-  background: var(--color-chili-ink);
+  background: var(--color-portfolio-overdue);
+}
+
+.healthySegment:not(:empty) + .overdueSegment:not(:empty) {
+  box-shadow: inset 1px 0 var(--color-portfolio-panel-raised);
 }
 
 @media (max-width: 720px) {
   .summary {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .health {
+    border-inline-start: 0;
+    border-block-start: 1px solid color-mix(in srgb, var(--color-portfolio-caption) 18%, transparent);
   }
 }
 

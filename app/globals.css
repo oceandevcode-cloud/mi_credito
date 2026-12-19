@@ -23,6 +23,12 @@
   --color-chili-soft: #fbe4dd;
   --color-chili-ink: #8e2d1b;
   --color-focus: #1c7a57;
+  --color-portfolio-panel: #172c30;
+  --color-portfolio-panel-raised: #213a3e;
+  --color-portfolio-caption: #c0d2ce;
+  --color-portfolio-healthy: #a1e6c9;
+  --color-portfolio-overdue: #ffb5a6;
+  --color-portfolio-pending: #f5d59b;
 
   /* Spacing */
   --space-1: 4px;
