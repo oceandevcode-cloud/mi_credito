@@ -2,6 +2,7 @@
 
 import { ButtonLinkCommon } from '@/components/common/ButtonLinkCommon';
 import { PageHeaderCommon } from '@/components/common/PageHeaderCommon';
+import { ManagerPortfolioSummary } from '@/components/portfolio/ManagerPortfolioSummary';
 import { PortfolioHero } from '@/components/portfolio/PortfolioHero';
 import { PortfolioStats } from '@/components/portfolio/PortfolioStats';
 import { PortfolioTable } from '@/components/portfolio/PortfolioTable';
@@ -11,28 +12,37 @@ import { getCreditStatus } from '@/utils/credits/credit';
 import { summarizePortfolio } from '@/utils/portfolio/summarizePortfolio';
 
 export function PortfolioView() {
-  const { role, portfolio, today, openPaymentDialog } = useCreditApp();
-  const { searchQuery, statusFilter, setSearchQuery, setStatusFilter } = usePortfolioFilters();
+  const { roleId, role, portfolio, banks, payments, today, openPaymentDialog } = useCreditApp();
+  const {
+    searchQuery, statusFilter, advisorFilter, branchFilter,
+    setSearchQuery, setStatusFilter, setAdvisorFilter, setBranchFilter,
+  } = usePortfolioFilters();
 
   const summary = summarizePortfolio(portfolio, today);
-  const isAllScope = role.scope.type === 'all';
+  const isManager = roleId === 'manager';
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const visibleCredits = portfolio.filter(credit => {
     const matchesStatus = !statusFilter || getCreditStatus(credit, today) === statusFilter;
     const matchesQuery = `${credit.name} ${credit.id}`.toLowerCase().includes(normalizedQuery);
-    return matchesStatus && matchesQuery;
+    const matchesAdvisor = !isManager || !advisorFilter || credit.promoter === advisorFilter;
+    const matchesBranch = !isManager || !branchFilter || credit.bank === branchFilter;
+    return matchesStatus && matchesQuery && matchesAdvisor && matchesBranch;
   });
 
-  const scopeDescription = isAllScope
-    ? 'Créditos de todos los bancos y promotores.'
-    : `${role.scope.promoterName}, banco ${role.scope.bank}.`;
+  const advisors = Array.from(new Set(portfolio.flatMap(credit => credit.promoter ? [credit.promoter] : [])))
+    .sort((first, second) => first.localeCompare(second, 'es-MX'));
+  const lastPaymentDates = new Map<string, string>();
+  for (const payment of payments) {
+    const previousDate = lastPaymentDates.get(payment.creditId);
+    if (!previousDate || payment.date > previousDate) lastPaymentDates.set(payment.creditId, payment.date);
+  }
 
   return (
     <>
       <PageHeaderCommon
         title={role.scopeLabel}
-        description={scopeDescription}
+        description={isManager ? undefined : `${role.scope.promoterName}, banco ${role.scope.bank}.`}
         actions={
           role.can.createClient ? (
             <ButtonLinkCommon href="/clients/new" variant="primary" icon="plus">
@@ -41,13 +51,20 @@ export function PortfolioView() {
           ) : undefined
         }
       />
-      <PortfolioHero summary={summary} today={today} />
-      <PortfolioStats summary={summary} />
+      {isManager ? <ManagerPortfolioSummary summary={summary} /> : (
+        <>
+          <PortfolioHero summary={summary} today={today} />
+          <PortfolioStats summary={summary} />
+        </>
+      )}
       <PortfolioTable
         credits={visibleCredits}
         totalCount={portfolio.length}
         today={today}
-        showBank={isAllScope}
+        managerFilters={isManager ? {
+          advisors, banks, advisorFilter, branchFilter, setAdvisorFilter, setBranchFilter,
+        } : undefined}
+        lastPaymentDates={lastPaymentDates}
         searchQuery={searchQuery}
         statusFilter={statusFilter}
         onSearchChange={setSearchQuery}

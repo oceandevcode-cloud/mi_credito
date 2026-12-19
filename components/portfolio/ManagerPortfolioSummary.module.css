@@ -1,0 +1,40 @@
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.summary > div {
+  min-width: 0;
+  padding: var(--space-2) clamp(8px, 2vw, 20px);
+}
+
+.summary > div + div {
+  border-inline-start: 1px solid var(--color-line);
+}
+
+.summary dt {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.summary dd {
+  color: var(--color-forest);
+  font-family: var(--font-display);
+  font-size: clamp(16px, 2.8vw, 24px);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.due dd {
+  color: var(--color-maize-ink);
+}
+
+.overdue dd {
+  color: var(--color-chili-ink);
+}
