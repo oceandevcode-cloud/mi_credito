@@ -7,6 +7,8 @@ import {
   creditsForScope,
   filterByScope,
   getCreditStatus,
+  getDaysOverdue,
+  getNextPaymentNumber,
   getPendingAmount,
   isBusinessDay,
   isValidCurp,
@@ -48,7 +50,25 @@ test('activating a pending credit sets its first due date', () => {
 
   assert.equal(activated.dueDate, '2026-12-28');
   assert.equal(activated.pending, false);
+  assert.equal(activated.paymentNumber, 1);
   assert.equal(activateCredit(activated, '2026-12-18', 7, []), activated);
+});
+
+test('overdue days count calendar days and require a known due date', () => {
+  const credit = { balance: 100, dueDate: '2026-12-11' } as Credit;
+  assert.equal(getDaysOverdue(credit, '2026-12-14'), 3);
+  assert.equal(getDaysOverdue(credit, '2026-12-11'), 0);
+  assert.equal(getDaysOverdue(credit, '2026-12-10'), 0);
+  assert.equal(getDaysOverdue({ ...credit, balance: 0 }, '2026-12-14'), 0);
+  assert.equal(getDaysOverdue({ ...credit, dueDate: null }, '2026-12-14'), null);
+});
+
+test('payment number advances only when an installment is covered and another remains', () => {
+  const credit = { balance: 900, installment: 500, remainingInstallment: 200, paymentNumber: 3 } as Credit;
+  assert.equal(getNextPaymentNumber(credit, 100), 3);
+  assert.equal(getNextPaymentNumber(credit, 200), 4);
+  assert.equal(getNextPaymentNumber({ ...credit, balance: 200 }, 200), 3);
+  assert.equal(getNextPaymentNumber({ ...credit, paymentNumber: undefined }, 200), undefined);
 });
 
 test('credit status is derived from balance and due date', () => {

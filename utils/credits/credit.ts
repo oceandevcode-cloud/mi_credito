@@ -31,6 +31,23 @@ export function getPendingAmount(credit: Credit): number {
   return Math.min(credit.remainingInstallment ?? credit.installment, credit.balance);
 }
 
+export function getDaysOverdue(credit: Credit, today: string): number | null {
+  if (credit.balance <= 0) return 0;
+  if (!credit.dueDate) return null;
+
+  const dueTime = Date.parse(`${credit.dueDate}T00:00:00Z`);
+  const todayTime = Date.parse(`${today}T00:00:00Z`);
+  return Math.max(0, (todayTime - dueTime) / 86_400_000);
+}
+
+export function getNextPaymentNumber(credit: Credit, amount: number): number | undefined {
+  if (credit.paymentNumber === undefined || amount !== getPendingAmount(credit) || amount >= credit.balance) {
+    return credit.paymentNumber;
+  }
+
+  return credit.paymentNumber + 1;
+}
+
 function matchesScope(item: Pick<Credit, 'promoter' | 'bank'>, scope: RoleScope): boolean {
   if (scope.type === 'all') return true;
   if (scope.type === 'promoter') return item.promoter === scope.promoterName;
@@ -68,6 +85,7 @@ export function activateCredit(
     ...credit,
     pending: false,
     dueDate: nextPaymentDate(startDate, intervalDays, holidays),
+    paymentNumber: 1,
   };
 }
 

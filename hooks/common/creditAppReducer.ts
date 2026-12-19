@@ -12,7 +12,14 @@ export type CreditAppAction =
   | { type: 'credit/activated'; payload: Credit }
   | {
       type: 'payment/registered';
-      payload: { creditId: string; balance: number; dueDate: string | null; remainingInstallment: number; payment: Payment };
+      payload: {
+        creditId: string;
+        balance: number;
+        dueDate: string | null;
+        remainingInstallment: number;
+        paymentNumber?: number;
+        payment: Payment;
+      };
     }
   | { type: 'promoter/created'; payload: Promoter };
 
@@ -44,6 +51,7 @@ export function creditAppReducer(state: CreditAppStore, action: CreditAppAction)
                 balance: action.payload.balance,
                 dueDate: action.payload.dueDate,
                 remainingInstallment: action.payload.remainingInstallment,
+                paymentNumber: action.payload.paymentNumber,
               }
             : credit,
         ),

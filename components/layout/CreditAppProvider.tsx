@@ -15,6 +15,7 @@ import {
   calculateInstallment,
   creditsForScope,
   filterByScope,
+  getNextPaymentNumber,
   getPendingAmount,
   isBusinessDay,
   isValidCurp,
@@ -283,6 +284,7 @@ export function CreditAppProvider({ children }: CreditAppProviderProps) {
         balance,
         dueDate,
         remainingInstallment: remainingAmount || currentCredit.installment,
+        paymentNumber: getNextPaymentNumber(currentCredit, amount),
         payment,
       },
     });

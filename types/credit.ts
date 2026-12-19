@@ -19,6 +19,7 @@ export interface Credit {
   dueDate: string | null;
   pending?: boolean;
   remainingInstallment?: number;
+  paymentNumber?: number;
 }
 
 export interface CreditProduct {
