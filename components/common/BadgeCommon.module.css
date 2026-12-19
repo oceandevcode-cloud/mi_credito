@@ -52,26 +52,14 @@
 }
 
 .dot::before {
-  display: none;
+  width: 8px;
+  height: 8px;
 }
 
-.marker {
-  display: grid;
-  place-items: center;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.danger .marker {
-  width: 14px;
-  height: 14px;
+.danger.dot::before {
+  width: 10px;
+  height: 10px;
   background: var(--color-chili-ink);
-  color: var(--color-surface);
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1;
 }
 
 .visuallyHidden {

@@ -30,6 +30,17 @@
   line-height: 1.2;
 }
 
+.header .closeButton {
+  width: 44px;
+  padding: 0;
+  background: var(--color-surface-muted);
+  color: var(--color-ink);
+}
+
+.header .closeButton:hover {
+  background: var(--color-leaf-soft);
+}
+
 .reference,
 .details dt {
   color: var(--color-muted);

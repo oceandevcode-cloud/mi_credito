@@ -40,7 +40,13 @@ export function CreditDetailDialog({ credit, today, lastPaymentDate, onClose, on
               <CreditStatusBadge status={getCreditStatus(credit, today)} />
             </div>
             <form method="dialog">
-              <ButtonCommon type="submit">Cerrar</ButtonCommon>
+              <ButtonCommon
+                type="submit"
+                variant="ghost"
+                icon="close"
+                className={styles.closeButton}
+                aria-label="Cerrar detalle"
+              />
             </form>
           </header>
 
