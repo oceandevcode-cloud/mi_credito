@@ -21,6 +21,24 @@ export function nextPaymentDate(date: string, intervalDays: number, holidays: st
   return nextDate.toISOString().slice(0, 10);
 }
 
+export function getScheduledEndDate(
+  credit: Pick<Credit, 'startDate' | 'term'>,
+  intervalDays: number | undefined,
+  holidays: string[],
+): string | null {
+  const { startDate, term } = credit;
+  if (!startDate || !Number.isFinite(Date.parse(`${startDate}T00:00:00Z`))) return null;
+  if (!term || !Number.isInteger(term) || term < 1 || !intervalDays || !Number.isInteger(intervalDays) || intervalDays < 1) {
+    return null;
+  }
+
+  let paymentDate = startDate;
+  for (let index = 0; index < term; index += 1) {
+    paymentDate = nextPaymentDate(paymentDate, intervalDays, holidays);
+  }
+  return paymentDate;
+}
+
 export function getCreditStatus(credit: Credit, today: string): CreditStatus {
   if (!credit.balance) return 'settled';
   if (!credit.dueDate || credit.dueDate < today) return 'overdue';
@@ -84,6 +102,7 @@ export function activateCredit(
   return {
     ...credit,
     pending: false,
+    startDate,
     dueDate: nextPaymentDate(startDate, intervalDays, holidays),
     paymentNumber: 1,
   };

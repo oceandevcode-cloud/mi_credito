@@ -10,6 +10,7 @@ import {
   getDaysOverdue,
   getNextPaymentNumber,
   getPendingAmount,
+  getScheduledEndDate,
   isBusinessDay,
   isValidCurp,
   isValidPhone,
@@ -49,9 +50,18 @@ test('activating a pending credit sets its first due date', () => {
   const activated = activateCredit(request, '2026-12-18', 7, ['2026-12-25']);
 
   assert.equal(activated.dueDate, '2026-12-28');
+  assert.equal(activated.startDate, '2026-12-18');
   assert.equal(activated.pending, false);
   assert.equal(activated.paymentNumber, 1);
   assert.equal(activateCredit(activated, '2026-12-18', 7, []), activated);
+});
+
+test('scheduled end dates follow every installment and skip non-business days', () => {
+  const holidays = ['2026-12-25', '2027-01-01'];
+  assert.equal(getScheduledEndDate({ startDate: '2026-12-18', term: 2 }, 7, holidays), '2027-01-04');
+  assert.equal(getScheduledEndDate({ startDate: '2026-12-24', term: 2 }, 1, holidays), '2026-12-29');
+  assert.equal(getScheduledEndDate({ startDate: '2026-12-18' }, 7, holidays), null);
+  assert.equal(getScheduledEndDate({ term: 2 }, 7, holidays), null);
 });
 
 test('overdue days count calendar days and require a known due date', () => {
