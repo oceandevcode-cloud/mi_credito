@@ -1,0 +1,93 @@
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 18px clamp(20px, 4vw, 48px);
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+.breadcrumb strong {
+  overflow: hidden;
+  color: var(--color-ink);
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.roleControl {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.roleLabel {
+  padding: 0 10px 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.roleButton {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.roleButton:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-ink);
+}
+
+.roleButton[aria-pressed='true'] {
+  background: var(--color-forest);
+  color: #ffffff;
+}
+
+@media (max-width: 1024px) {
+  .topbar {
+    padding: 14px 16px 4px;
+  }
+
+  .breadcrumb {
+    display: none;
+  }
+
+  .roleControl {
+    flex: 1 1 auto;
+  }
+
+  .roleButton {
+    flex: 1 1 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .roleButton {
+    min-height: 44px;
+  }
+}
