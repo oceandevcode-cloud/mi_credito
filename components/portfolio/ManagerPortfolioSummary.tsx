@@ -7,12 +7,12 @@ export function ManagerPortfolioSummary({ summary }: { summary: PortfolioSummary
   const healthyPercent = summary.totalBalance > 0 ? (summary.healthyBalance / summary.totalBalance) * 100 : 0;
   const overduePercent = summary.totalBalance > 0 ? 100 - healthyPercent : 0;
   const healthyShare = Math.round(healthyPercent);
-  const activeClients = summary.totalCredits - summary.settledCredits;
+  const activeCredits = summary.totalCredits - summary.settledCredits;
   const healthGroups = [
     {
       label: 'Cartera sana',
       balance: summary.healthyBalance,
-      clients: summary.healthyCredits,
+      credits: summary.healthyCredits,
       percent: healthyPercent,
       share: healthyShare,
       className: styles.healthy,
@@ -20,7 +20,7 @@ export function ManagerPortfolioSummary({ summary }: { summary: PortfolioSummary
     {
       label: 'Cartera en mora',
       balance: summary.overdueBalance,
-      clients: summary.overdueCredits,
+      credits: summary.overdueCredits,
       percent: overduePercent,
       share: summary.totalBalance > 0 ? 100 - healthyShare : 0,
       className: styles.overdue,
@@ -33,16 +33,12 @@ export function ManagerPortfolioSummary({ summary }: { summary: PortfolioSummary
         <div className={styles.total}>
           <dt className={styles.metricLabel}><IconCommon name="portfolio" size={15} /> Cartera total</dt>
           <dd className={styles.amount}>{formatCurrency(summary.totalBalance)}</dd>
-          <dd className={styles.note}>{activeClients} {activeClients === 1 ? 'cliente activo' : 'clientes activos'}</dd>
-          <dd className={styles.composition} aria-hidden="true">
-            <span className={styles.healthyFill} style={{ width: `${healthyPercent}%` }} />
-            <span className={styles.overdueFill} style={{ width: `${overduePercent}%` }} />
-          </dd>
+          <dd className={styles.note}>{activeCredits} {activeCredits === 1 ? 'crédito activo' : 'créditos activos'}</dd>
         </div>
         <div className={styles.pending}>
           <dt className={styles.metricLabel}><IconCommon name="clock" size={15} /> Pagos pendientes</dt>
           <dd className={styles.amount}>{formatCurrency(summary.amountDueNow)}</dd>
-          <dd className={styles.note}>Vencidos y de hoy</dd>
+          <dd className={styles.note}>Pagos del día</dd>
         </div>
       </dl>
       <div className={styles.health}>
@@ -52,7 +48,7 @@ export function ManagerPortfolioSummary({ summary }: { summary: PortfolioSummary
               <dt className={styles.metricLabel}><span className={styles.dot} aria-hidden="true" />{group.label}</dt>
               <dd className={styles.amount}>{formatCurrency(group.balance)}</dd>
               <dd className={styles.distribution}>
-                <span>{group.clients} {group.clients === 1 ? 'cliente' : 'clientes'}</span>
+                <span>{group.credits} {group.credits === 1 ? 'crédito' : 'créditos'}</span>
                 <span className={styles.share}>{group.share}%</span>
               </dd>
               <dd className={styles.track} aria-hidden="true">

@@ -94,25 +94,12 @@
   gap: var(--space-2);
 }
 
-.composition,
 .track {
   height: 5px;
   margin-top: var(--space-2);
   overflow: hidden;
   border-radius: var(--radius-pill);
   background: var(--color-surface-muted);
-}
-
-.composition {
-  display: flex;
-}
-
-.healthyFill {
-  background: var(--color-portfolio-healthy);
-}
-
-.overdueFill {
-  background: var(--color-portfolio-overdue);
 }
 
 .fill {
@@ -184,7 +171,6 @@
 
   .note,
   .distribution,
-  .composition,
   .track {
     margin-top: var(--space-1);
   }
