@@ -5,6 +5,11 @@ import styles from '@/components/portfolio/ManagerPortfolioSummary.module.css';
 export function ManagerPortfolioSummary({ summary }: { summary: PortfolioSummary }) {
   const healthyPercent = summary.totalBalance > 0 ? (summary.healthyBalance / summary.totalBalance) * 100 : 0;
   const overduePercent = summary.totalBalance > 0 ? 100 - healthyPercent : 0;
+  const healthyShare = Math.round(healthyPercent);
+  const overdueShare = summary.totalBalance > 0 ? 100 - healthyShare : 0;
+  const balanceMixLabel = summary.totalBalance > 0
+    ? `Distribución del saldo: ${healthyShare}% en cartera sana y ${overdueShare}% en mora`
+    : 'Sin saldo de cartera';
 
   return (
     <section className={styles.summary} aria-label="Resumen de cartera">
@@ -40,9 +45,13 @@ export function ManagerPortfolioSummary({ summary }: { summary: PortfolioSummary
             <dd>{summary.overdueCredits}</dd>
           </div>
         </dl>
-        <div className={styles.balanceBar} aria-hidden="true">
-          <span className={styles.healthySegment} style={{ width: `${healthyPercent}%` }} />
-          <span className={styles.overdueSegment} style={{ width: `${overduePercent}%` }} />
+        <div className={styles.balanceBar} role="img" aria-label={balanceMixLabel} title={balanceMixLabel}>
+          <span className={styles.healthySegment} style={{ width: `${healthyPercent}%` }}>
+            {healthyPercent >= 18 && `${healthyShare}%`}
+          </span>
+          <span className={styles.overdueSegment} style={{ width: `${overduePercent}%` }}>
+            {overduePercent >= 18 && `${overdueShare}%`}
+          </span>
         </div>
       </div>
     </section>

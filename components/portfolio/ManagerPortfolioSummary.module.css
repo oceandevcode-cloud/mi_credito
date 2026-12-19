@@ -1,12 +1,12 @@
 .summary {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   flex: 0 0 auto;
   margin-bottom: var(--space-2);
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  padding: var(--space-2) clamp(12px, 2vw, 24px);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-panel);
 }
 
 .totals,
@@ -15,6 +15,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: start;
   gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) clamp(12px, 2vw, 24px);
 }
 
 .totals > div,
@@ -23,18 +24,23 @@
 }
 
 .totals {
-  padding-inline-end: var(--space-3);
+  align-content: center;
+  background: var(--color-forest);
 }
 
 .health {
-  border-inline-start: 1px solid var(--color-line);
-  padding-inline-start: clamp(12px, 2vw, 24px);
+  background: var(--color-surface-muted);
 }
 
 .summary dt {
-  color: var(--color-muted);
-  font-size: 12px;
+  color: var(--color-ink);
+  font-size: 13px;
   font-weight: 600;
+}
+
+.totals dt,
+.totals .note {
+  color: var(--color-surface-muted);
 }
 
 .amount {
@@ -48,10 +54,11 @@
 }
 
 .pending .amount {
-  color: var(--color-maize-ink);
+  color: var(--color-maize);
 }
 
 .total .amount {
+  color: var(--color-surface);
   font-size: clamp(20px, 2.4vw, 28px);
 }
 
@@ -59,56 +66,84 @@
   color: var(--color-chili-ink);
 }
 
-.note,
-.count {
+.note {
   margin-top: var(--space-1);
-  color: var(--color-muted);
   font-size: 12px;
 }
 
 .count {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 var(--space-2);
+  align-items: center;
+  gap: 0 var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.count dt {
+  font-size: 14px;
+  font-weight: 650;
 }
 
 .count dd {
-  color: var(--color-ink);
+  min-width: 24px;
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-leaf-soft);
+  color: var(--color-leaf-strong);
+  font-size: 14px;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.overdue .count dd {
+  background: var(--color-chili-soft);
+  color: var(--color-chili-ink);
 }
 
 .balanceBar {
   display: flex;
   grid-column: 1 / -1;
-  height: 5px;
+  height: 18px;
   overflow: hidden;
   border-radius: var(--radius-pill);
   background: var(--color-line);
+  color: var(--color-surface);
+  font-size: 11px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.balanceBar > span {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .healthySegment {
-  background: var(--color-leaf);
+  background: var(--color-leaf-strong);
 }
 
 .overdueSegment {
-  background: var(--color-chili);
+  background: var(--color-chili-ink);
 }
 
 @media (max-width: 720px) {
   .summary {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
   }
+}
 
-  .totals {
-    padding-inline-end: 0;
-  }
-
+@media (max-width: 360px) {
   .health {
-    padding: var(--space-2) 0 0;
-    border-inline-start: 0;
-    border-block-start: 1px solid var(--color-line);
+    column-gap: var(--space-2);
+    padding-inline: var(--space-2);
+  }
+
+  .count dd {
+    min-width: 14px;
+    padding-inline: 2px;
   }
 }
