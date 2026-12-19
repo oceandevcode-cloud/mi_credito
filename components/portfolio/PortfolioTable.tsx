@@ -117,6 +117,7 @@ export function PortfolioTable({
           <tr>
             <th scope="col">Cliente</th>
             {managerFilters && <th scope="col" className={styles.executiveColumn}>Ejecutivo</th>}
+            {managerFilters && <th scope="col" className={styles.branchColumn}>Sucursal</th>}
             <th scope="col" className={managerFilters ? styles.productColumn : undefined}>Producto</th>
             {managerFilters && <th scope="col" className={styles.countColumn}>Plazo</th>}
             <th scope="col" className={managerFilters ? styles.dateColumn : undefined}>
@@ -152,15 +153,13 @@ export function PortfolioTable({
                     <CreditStatusBadge status={status} variant="dot" className={styles.rowStatus} />
                     <span className={styles.clientInfo}>
                       <span className={tableStyles.cellMain}>{credit.name}</span>
-                      <span className={tableStyles.cellMuted}>
-                        {credit.id}
-                        <span className={styles.branchName}>{credit.bank ?? 'Sin sucursal'}</span>
-                      </span>
+                      <span className={tableStyles.cellMuted}>{credit.id}</span>
                     </span>
                   </button>
                 ) : <PersonCellCommon name={credit.name} meta={credit.id} />}
               </td>
               {managerFilters && <td data-label="Ejecutivo">{credit.promoter ?? 'Sin asignar'}</td>}
+              {managerFilters && <td data-label="Sucursal">{credit.bank ?? 'Sin asignar'}</td>}
               <td data-label="Producto">{credit.product}</td>
               {managerFilters && (
                 <td data-label="Plazo" className={tableStyles.numeric}>

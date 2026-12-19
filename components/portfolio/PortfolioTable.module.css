@@ -80,10 +80,6 @@
   min-width: 0;
 }
 
-.branchName {
-  display: block;
-}
-
 .rowStatus::after {
   position: absolute;
   inset-block: 1px;
@@ -126,19 +122,20 @@
 
   .managerTable th.productColumn,
   .managerTable th.dateColumn {
-    width: 11%;
-  }
-
-  .managerTable th.countColumn {
     width: 9%;
   }
 
-  .managerTable th.amount {
-    width: 12%;
+  .managerTable th.countColumn {
+    width: 7%;
   }
 
-  .managerTable th.executiveColumn {
-    width: 13%;
+  .managerTable th.amount {
+    width: 10.5%;
+  }
+
+  .managerTable th.executiveColumn,
+  .managerTable th.branchColumn {
+    width: 10%;
   }
 }
 
@@ -183,10 +180,6 @@
 
   .managerTable tbody td:first-child {
     grid-column: 1 / 4;
-  }
-
-  .managerTable tbody td:last-child {
-    grid-column: span 2;
   }
 
   .managerTable .amount {
