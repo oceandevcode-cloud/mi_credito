@@ -1,30 +1,34 @@
 .summary {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   flex: 0 0 auto;
   margin-bottom: var(--space-2);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  overflow: hidden;
+  padding: var(--space-2) clamp(12px, 2vw, 24px);
 }
 
-.totals {
+.totals,
+.health {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: var(--space-1) var(--space-3);
 }
 
 .totals > div,
-.healthy,
-.overdue {
+.health > dl {
   min-width: 0;
-  padding: var(--space-2) clamp(10px, 1.5vw, 18px);
 }
 
-.totals > div + div,
-.healthy,
-.overdue {
+.totals {
+  padding-inline-end: var(--space-3);
+}
+
+.health {
   border-inline-start: 1px solid var(--color-line);
+  padding-inline-start: clamp(12px, 2vw, 24px);
 }
 
 .summary dt {
@@ -36,7 +40,7 @@
 .amount {
   color: var(--color-forest);
   font-family: var(--font-display);
-  font-size: clamp(17px, 2.3vw, 24px);
+  font-size: clamp(17px, 2vw, 24px);
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
@@ -47,12 +51,8 @@
   color: var(--color-maize-ink);
 }
 
-.healthy {
-  background: color-mix(in srgb, var(--color-leaf-soft) 30%, var(--color-surface));
-}
-
-.overdue {
-  background: color-mix(in srgb, var(--color-chili-soft) 30%, var(--color-surface));
+.total .amount {
+  font-size: clamp(20px, 2.4vw, 28px);
 }
 
 .overdue .amount {
@@ -79,21 +79,36 @@
   font-variant-numeric: tabular-nums;
 }
 
+.balanceBar {
+  display: flex;
+  grid-column: 1 / -1;
+  height: 5px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-line);
+}
+
+.healthySegment {
+  background: var(--color-leaf);
+}
+
+.overdueSegment {
+  background: var(--color-chili);
+}
+
 @media (max-width: 720px) {
   .summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
   }
 
   .totals {
-    grid-column: 1 / -1;
+    padding-inline-end: 0;
   }
 
-  .healthy,
-  .overdue {
-    border-block-start: 1px solid var(--color-line);
-  }
-
-  .healthy {
+  .health {
+    padding: var(--space-2) 0 0;
     border-inline-start: 0;
+    border-block-start: 1px solid var(--color-line);
   }
 }
