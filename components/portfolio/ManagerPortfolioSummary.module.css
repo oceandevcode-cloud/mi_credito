@@ -1,11 +1,12 @@
 .summary {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   flex: 0 0 auto;
   margin-bottom: var(--space-2);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-canvas) 55%, var(--color-surface));
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
 }
 
 .totals,
@@ -14,7 +15,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: start;
   gap: var(--space-1) var(--space-3);
-  padding: var(--space-2) clamp(12px, 2vw, 24px);
+  padding: var(--space-3) clamp(12px, 1.6vw, 20px);
 }
 
 .totals > div,
@@ -22,32 +23,44 @@
   min-width: 0;
 }
 
-.totals {
-  align-content: center;
-}
-
 .health {
-  border-inline-start: 1px solid var(--color-line-strong);
+  border-inline-start: 1px solid var(--color-line);
 }
 
 .healthy {
-  --meter-color: var(--color-leaf-strong);
+  --meter-color: var(--color-portfolio-healthy);
 }
 
 .overdue {
-  --meter-color: var(--color-chili-ink);
+  --meter-color: var(--color-portfolio-overdue);
 }
 
-.summary dt {
+.metricLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--color-muted);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 650;
+}
+
+.metricLabel svg,
+.dot {
+  flex: 0 0 auto;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--meter-color);
 }
 
 .amount {
+  margin-top: var(--space-1);
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: clamp(17px, 2vw, 24px);
+  font-size: clamp(20px, 2.25vw, 30px);
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
@@ -55,51 +68,51 @@
 }
 
 .total .amount {
-  color: var(--color-forest);
-  font-size: clamp(20px, 2.4vw, 28px);
+  color: var(--color-ink);
 }
 
-.note {
-  margin-top: var(--space-1);
+.pending .amount,
+.pending svg {
+  color: var(--color-maize-ink);
+}
+
+.health .amount {
+  color: var(--meter-color);
+}
+
+.note,
+.distribution {
+  margin-top: var(--space-2);
   color: var(--color-muted);
-  font-size: 12px;
-}
-
-.count {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--space-1);
-  margin-top: var(--space-1);
-}
-
-.count dt {
-  color: var(--color-ink);
   font-size: 14px;
-  font-weight: 650;
-}
-
-.count dd {
-  color: var(--color-ink);
-  font-size: 14px;
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
 }
 
 .distribution {
   display: flex;
-  align-items: center;
+  justify-content: space-between;
+  align-items: baseline;
   gap: var(--space-2);
-  margin-top: var(--space-1);
 }
 
+.composition,
 .track {
-  flex: 1;
-  height: 8px;
+  height: 5px;
+  margin-top: var(--space-2);
   overflow: hidden;
   border-radius: var(--radius-pill);
-  background: var(--color-line);
+  background: var(--color-surface-muted);
+}
+
+.composition {
+  display: flex;
+}
+
+.healthyFill {
+  background: var(--color-portfolio-healthy);
+}
+
+.overdueFill {
+  background: var(--color-portfolio-overdue);
 }
 
 .fill {
@@ -110,10 +123,8 @@
 }
 
 .share {
-  min-width: 4ch;
   color: var(--meter-color);
-  font-size: 12px;
-  font-weight: 750;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
@@ -125,13 +136,56 @@
 
   .health {
     border-inline-start: 0;
-    border-block-start: 1px solid var(--color-line-strong);
+    padding-top: var(--space-2);
+  }
+
+  .totals > div + div,
+  .health > dl + dl {
+    padding-inline-start: var(--space-3);
+    border-inline-start: 1px solid var(--color-line);
   }
 }
 
 @media (max-width: 360px) {
-  .health {
+  .health,
+  .totals {
     column-gap: var(--space-2);
-    padding-inline: var(--space-2);
+  }
+
+  .totals > div + div,
+  .health > dl + dl {
+    padding-inline-start: var(--space-2);
+  }
+
+  .metricLabel {
+    gap: var(--space-1);
+  }
+}
+
+@media (max-width: 720px) and (max-height: 650px) {
+  .totals,
+  .health {
+    padding-block: var(--space-2);
+  }
+
+  .metricLabel {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  .amount {
+    margin-top: 0;
+  }
+
+  .note,
+  .distribution {
+    line-height: 1.35;
+  }
+
+  .note,
+  .distribution,
+  .composition,
+  .track {
+    margin-top: var(--space-1);
   }
 }

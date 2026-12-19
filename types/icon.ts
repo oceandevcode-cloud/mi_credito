@@ -11,4 +11,6 @@ export type IconName =
   | 'arrow'
   | 'plus'
   | 'menu'
-  | 'close';
+  | 'close'
+  | 'chevronDown'
+  | 'clock';
