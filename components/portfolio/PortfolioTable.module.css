@@ -38,10 +38,12 @@
   overflow: hidden;
 }
 
-.managerTitle {
-  padding: var(--space-2) var(--space-3);
-  font-size: clamp(18px, 2vw, 22px);
-  line-height: 1.2;
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .managerToolbar {
@@ -49,7 +51,7 @@
   flex: 0 0 auto;
   grid-template-columns: minmax(170px, 1.4fr) repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
-  padding: 0 var(--space-3) var(--space-2);
+  padding: var(--space-2) var(--space-3);
 }
 
 .managerToolbar > * {
@@ -102,21 +104,31 @@
   background: var(--color-surface-muted);
 }
 
+.managerTable .overdue {
+  color: var(--color-chili-ink);
+  font-weight: 700;
+}
+
 @media (min-width: 721px) {
   .managerTable table {
     table-layout: fixed;
   }
 
-  .managerTable th:nth-child(2) {
-    width: 15%;
+  .managerTable th.productColumn,
+  .managerTable th.dateColumn {
+    width: 11%;
   }
 
-  .managerTable th:nth-child(3) {
-    width: 16%;
+  .managerTable th.countColumn {
+    width: 9%;
   }
 
-  .managerTable th:nth-child(4) {
-    width: 20%;
+  .managerTable th.amount {
+    width: 12%;
+  }
+
+  .managerTable th:last-child {
+    width: 120px;
   }
 }
 
@@ -141,7 +153,7 @@
 
   .managerToolbar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding-inline: var(--space-3);
+    padding: var(--space-2) var(--space-3);
   }
 
   .managerToolbar .filterSelect {

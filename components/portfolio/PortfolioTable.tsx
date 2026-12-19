@@ -14,7 +14,7 @@ import { STATUS_LABELS, STATUS_OPTIONS } from '@/constants/credits/creditStatus'
 import { formatCurrency } from '@/utils/common/formatCurrency';
 import { formatLongDate, formatShortDate } from '@/utils/common/formatDate';
 import { classNames } from '@/utils/common/classNames';
-import { getCreditStatus, getPendingAmount } from '@/utils/credits/credit';
+import { getCreditStatus, getDaysOverdue, getPendingAmount } from '@/utils/credits/credit';
 import styles from '@/components/portfolio/PortfolioTable.module.css';
 
 interface ManagerFilters {
@@ -56,7 +56,7 @@ export function PortfolioTable({
 
   return (
     <PanelCommon aria-label="Créditos de clientes" className={managerFilters ? styles.managerPanel : undefined}>
-      {managerFilters ? <h1 className={styles.managerTitle}>Créditos de clientes</h1> : <PanelHeaderCommon
+      {managerFilters ? <h1 className={styles.visuallyHidden}>Cartera de créditos</h1> : <PanelHeaderCommon
         title="Créditos de clientes"
         description={`Vista de cartera al ${formatLongDate(today)}`}
       />}
@@ -118,9 +118,15 @@ export function PortfolioTable({
         header={
           <tr>
             <th scope="col">Cliente</th>
-            {!managerFilters && <th scope="col">Producto</th>}
-            <th scope="col">{managerFilters ? 'Fecha de pago' : 'Próximo pago'}</th>
-            {!managerFilters && <th scope="col">Cuota</th>}
+            <th scope="col" className={managerFilters ? styles.productColumn : undefined}>Producto</th>
+            <th scope="col" className={managerFilters ? styles.dateColumn : undefined}>
+              {managerFilters ? 'Fecha de pago' : 'Próximo pago'}
+            </th>
+            {managerFilters && <>
+              <th scope="col" className={styles.countColumn}>N.º de pago</th>
+              <th scope="col" className={styles.countColumn}>Días de atraso</th>
+            </>}
+            <th scope="col" className={managerFilters ? styles.amount : undefined}>Cuota</th>
             <th scope="col" className={managerFilters ? styles.amount : undefined}>Saldo</th>
             <th scope="col">Estado</th>
             {!managerFilters && <th scope="col">Acción</th>}
@@ -130,6 +136,7 @@ export function PortfolioTable({
         {credits.map(credit => {
           const status = getCreditStatus(credit, today);
           const hasPendingBalance = credit.balance > 0;
+          const daysOverdue = getDaysOverdue(credit, today);
 
           return (
             <tr key={credit.id}>
@@ -142,19 +149,27 @@ export function PortfolioTable({
                     onClick={() => setDetailId(credit.id)}
                   >
                     <span className={tableStyles.cellMain}>{credit.name}</span>
-                    <span className={tableStyles.cellMuted}>{credit.id} · {credit.bank ?? 'Sin sucursal'}</span>
+                    <span className={tableStyles.cellMuted}>
+                      {credit.id} · {credit.bank ?? 'Sin sucursal'} · {credit.promoter ?? 'Sin asesor'}
+                    </span>
                   </button>
                 ) : <PersonCellCommon name={credit.name} meta={credit.id} />}
               </td>
-              {!managerFilters && <td data-label="Producto">{credit.product}</td>}
+              <td data-label="Producto">{credit.product}</td>
               <td data-label={managerFilters ? 'Fecha de pago' : 'Próximo pago'} className={tableStyles.numeric}>
                 {hasPendingBalance && credit.dueDate ? (
                   <time dateTime={credit.dueDate}>{formatShortDate(credit.dueDate)}</time>
                 ) : '—'}
               </td>
-              {!managerFilters && <td data-label="Cuota" className={tableStyles.numeric}>
+              {managerFilters && <>
+                <td data-label="N.º de pago" className={tableStyles.numeric}>{credit.paymentNumber ?? '—'}</td>
+                <td data-label="Días de atraso" className={classNames(tableStyles.numeric, (daysOverdue ?? 0) > 0 && styles.overdue)}>
+                  {daysOverdue ?? '—'}
+                </td>
+              </>}
+              <td data-label="Cuota" className={classNames(tableStyles.numeric, managerFilters && styles.amount)}>
                 {formatCurrency(getPendingAmount(credit))}
-              </td>}
+              </td>
               <td data-label="Saldo" className={classNames(tableStyles.numeric, managerFilters && styles.amount)}>
                 <span className={tableStyles.cellMain}>{formatCurrency(credit.balance)}</span>
               </td>
