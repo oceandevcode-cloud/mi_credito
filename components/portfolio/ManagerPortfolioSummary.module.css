@@ -108,7 +108,7 @@
   grid-column: 1 / -1;
   height: 18px;
   overflow: hidden;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--color-portfolio-panel);
   color: var(--color-portfolio-panel);
   font-size: 11px;
@@ -129,10 +129,7 @@
 
 .overdueSegment {
   background: var(--color-portfolio-overdue);
-}
-
-.healthySegment:not(:empty) + .overdueSegment:not(:empty) {
-  box-shadow: inset 1px 0 var(--color-portfolio-panel-raised);
+  box-shadow: inset 2px 0 var(--color-portfolio-panel-raised);
 }
 
 @media (max-width: 720px) {

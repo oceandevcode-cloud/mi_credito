@@ -23,12 +23,12 @@
   --color-chili-soft: #fbe4dd;
   --color-chili-ink: #8e2d1b;
   --color-focus: #1c7a57;
-  --color-portfolio-panel: #172c30;
-  --color-portfolio-panel-raised: #213a3e;
-  --color-portfolio-caption: #c0d2ce;
-  --color-portfolio-healthy: #a1e6c9;
-  --color-portfolio-overdue: #ffb5a6;
-  --color-portfolio-pending: #f5d59b;
+  --color-portfolio-panel: #202d3b;
+  --color-portfolio-panel-raised: #293a4c;
+  --color-portfolio-caption: #c5cfdd;
+  --color-portfolio-healthy: #a4c3f2;
+  --color-portfolio-overdue: #eea25b;
+  --color-portfolio-pending: #e9e0cf;
 
   /* Spacing */
   --space-1: 4px;
