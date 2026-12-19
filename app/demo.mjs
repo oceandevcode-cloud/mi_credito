@@ -1,31 +1,31 @@
-export function diaHabil(fecha, festivos) {
-  const dia = new Date(fecha + 'T00:00:00Z').getUTCDay();
-  return dia >= 1 && dia <= 5 && !festivos.includes(fecha);
+export function isBusinessDay(date, holidays) {
+  const weekday = new Date(date + 'T00:00:00Z').getUTCDay();
+  return weekday >= 1 && weekday <= 5 && !holidays.includes(date);
 }
 
-export function cuotaPorCapital(capital, porCadaMil) {
-  return Math.round((Math.round(capital * 100) * porCadaMil) / 1000) / 100;
+export function calculateInstallment(principal, ratePerThousand) {
+  return Math.round((Math.round(principal * 100) * ratePerThousand) / 1000) / 100;
 }
 
-export function siguientePago(fecha, cada, festivos) {
-  const dia = new Date(fecha + 'T00:00:00Z');
-  dia.setUTCDate(dia.getUTCDate() + cada);
-  while (!diaHabil(dia.toISOString().slice(0, 10), festivos)) {
-    dia.setUTCDate(dia.getUTCDate() + 1);
+export function nextPaymentDate(date, intervalDays, holidays) {
+  const nextDate = new Date(date + 'T00:00:00Z');
+  nextDate.setUTCDate(nextDate.getUTCDate() + intervalDays);
+  while (!isBusinessDay(nextDate.toISOString().slice(0, 10), holidays)) {
+    nextDate.setUTCDate(nextDate.getUTCDate() + 1);
   }
-  return dia.toISOString().slice(0, 10);
+  return nextDate.toISOString().slice(0, 10);
 }
 
-export function creditosDelRol(creditos, responsable) {
-  const visibles = creditos.filter(c => !responsable || c.responsable === responsable);
+export function creditsForRole(credits, promoterName) {
+  const visibleCredits = credits.filter(credit => !promoterName || credit.promoter === promoterName);
   return {
-    activos: visibles.filter(c => !c.pendiente),
-    solicitudes: visibles.filter(c => c.pendiente),
+    active: visibleCredits.filter(credit => !credit.pending),
+    requests: visibleCredits.filter(credit => credit.pending),
   };
 }
 
-export function activarCredito(credito, responsable, hoy, cada, festivos) {
-  if (responsable || !credito.pendiente) return credito;
-  const inicio = credito.inicio < hoy ? hoy : credito.inicio;
-  return { ...credito, pendiente: false, vence: siguientePago(inicio, cada, festivos) };
+export function activateCredit(credit, promoterName, today, intervalDays, holidays) {
+  if (promoterName || !credit.pending) return credit;
+  const startDate = credit.startDate < today ? today : credit.startDate;
+  return { ...credit, pending: false, dueDate: nextPaymentDate(startDate, intervalDays, holidays) };
 }

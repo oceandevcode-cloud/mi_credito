@@ -2,296 +2,363 @@
 
 import { useRef, useState } from 'react';
 import demo from '../demo.json';
-import { activarCredito, creditosDelRol, cuotaPorCapital, diaHabil, siguientePago } from './demo.mjs';
+import { activateCredit, calculateInstallment, creditsForRole, isBusinessDay, nextPaymentDate } from './demo.mjs';
+import TextInput from './components/TextInput';
 
-const hoy = '2026-12-11';
-const dinero = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
-const fecha = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const ejemplos = [
-  ['MC-1048', 'Mariana Torres', 'Ana Ruiz', 'Semanal', 4000, 620, 3720, hoy],
-  ['MC-1047', 'Jorge Méndez', 'Luis Vega', 'Diario', 2500, 125, 1875, hoy],
+const today = '2026-12-11';
+const currency = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
+const shortDate = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const sampleCredits = [
+  ['MC-1048', 'Mariana Torres', 'Ana Ruiz', 'Semanal', 4000, 620, 3720, today],
+  ['MC-1047', 'Jorge Méndez', 'Luis Vega', 'Diario', 2500, 125, 1875, today],
   ['MC-1046', 'Elena Navarro', 'Ana Ruiz', 'Bisemanal', 5000, 775, 4650, '2026-12-10'],
   ['MC-1045', 'Daniela Castro', 'Luis Vega', 'Semanal', 3000, 402, 2814, '2026-12-14'],
   ['MC-1044', 'Ricardo Salas', 'Ana Ruiz', 'Diario', 2000, 100, 1400, '2026-12-14'],
-].map(([id, nombre, responsable, producto, capital, cuota, saldo, vence]) =>
-  ({ id, nombre, responsable, banco: responsable === 'Ana Ruiz' ? 'Choapas' : 'Agua Dulce', producto, capital, cuota, saldo, vence }));
+].map(([id, name, promoter, product, principal, installment, balance, dueDate]) =>
+  ({ id, name, promoter, bank: promoter === 'Ana Ruiz' ? 'Choapas' : 'Agua Dulce', product, principal, installment, balance, dueDate }));
 
-const trazos = {
+const iconPaths = {
   logo: 'M3 19V5m6 14v-6m6 6V9m6 10V3',
-  cartera: 'M3 6h18v13H3z M3 10h18 M7 15h4',
-  alta: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21v-2a4 4 0 0 1 4-4h6m5-2v8m-4-4h8',
-  cobros: 'M4 4h16v16H4z M8 9h8m-8 5h8',
-  solicitudes: 'M5 3h14v18H5z M8 8h8m-8 4h8m-8 4h4',
-  bancos: 'm3 8 9-5 9 5H3zm2 3v6m7-6v6m7-6v6M3 21h18',
-  ajustes: 'M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4M9 16v4',
-  buscar: 'M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14zm5-2 6 6',
-  flecha: 'M5 12h14m-5-5 5 5-5 5',
-  mas: 'M12 5v14M5 12h14',
+  portfolio: 'M3 6h18v13H3z M3 10h18 M7 15h4',
+  newClient: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21v-2a4 4 0 0 1 4-4h6m5-2v8m-4-4h8',
+  promoters: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M19 8v6m3-3h-6',
+  payments: 'M4 4h16v16H4z M8 9h8m-8 5h8',
+  requests: 'M5 3h14v18H5z M8 8h8m-8 4h8m-8 4h4',
+  banks: 'm3 8 9-5 9 5H3zm2 3v6m7-6v6m7-6v6M3 21h18',
+  settings: 'M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4M9 16v4',
+  search: 'M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14zm5-2 6 6',
+  arrow: 'M5 12h14m-5-5 5 5-5 5',
+  plus: 'M12 5v14M5 12h14',
   menu: 'M4 6h16M4 12h16M4 18h16',
-  cerrar: 'm6 6 12 12M18 6 6 18',
+  close: 'm6 6 12 12M18 6 6 18',
 };
 
-function Icono({ tipo }) {
-  return <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={trazos[tipo]} /></svg>;
+function Icon({ name }) {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={iconPaths[name]} /></svg>;
 }
 
-function estado(cliente) {
-  if (!cliente.saldo) return 'Liquidado';
-  if (cliente.vence < hoy) return 'Vencido';
-  return cliente.vence === hoy ? 'Por cobrar' : 'Programado';
+function getStatus(credit) {
+  if (!credit.balance) return 'settled';
+  if (credit.dueDate < today) return 'overdue';
+  return credit.dueDate === today ? 'due' : 'scheduled';
 }
 
-function pendiente(cliente) {
-  return Math.min(cliente.restoCuota ?? cliente.cuota, cliente.saldo);
+const statusLabels = { settled: 'Liquidado', overdue: 'Vencido', due: 'Por cobrar', scheduled: 'Programado' };
+const statusOptions = ['due', 'overdue', 'scheduled', 'settled'];
+
+function getPendingAmount(credit) {
+  return Math.min(credit.remainingInstallment ?? credit.installment, credit.balance);
 }
 
 export default function Page() {
-  const [rol, cambiarRol] = useState(demo.rolInicial);
-  const [vista, cambiarVista] = useState('cartera');
-  const [menuAbierto, abrirMenu] = useState(false);
-  const botonMenu = useRef(null);
-  const [clientes, guardarClientes] = useState(ejemplos);
-  const [movimientos, guardarMovimientos] = useState([]);
-  const [busqueda, buscar] = useState('');
-  const [filtro, filtrar] = useState('');
-  const [producto, elegirProducto] = useState(demo.productos[0].nombre);
-  const [capitalCapturado, capturarCapital] = useState('');
-  const [aviso, avisar] = useState('');
-  const [cobro, seleccionarCobro] = useState(null);
+  const [role, setRole] = useState(demo.initialRole);
+  const [activeView, setActiveView] = useState('portfolio');
+  const [isMenuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+  const [clients, setClients] = useState(sampleCredits);
+  const [payments, setPayments] = useState([]);
+  const [promoters, setPromoters] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [selectedProduct, setSelectedProduct] = useState(demo.products[0].name);
+  const [enteredPrincipal, setEnteredPrincipal] = useState('');
+  const [notice, setNotice] = useState('');
+  const [paymentTarget, setPaymentTarget] = useState(null);
 
-  const perfil = demo.roles[rol];
-  const promotor = Boolean(perfil.responsable);
-  const { activos: cartera, solicitudes } = creditosDelRol(clientes, perfil.responsable);
-  const historial = movimientos.filter(m => !perfil.responsable || m.responsable === perfil.responsable);
-  const visibles = cartera.filter(c => (!filtro || estado(c) === filtro) &&
-    (c.nombre + ' ' + c.id).toLowerCase().includes(busqueda.trim().toLowerCase()));
-  const pendientes = cartera.filter(c => c.saldo && c.vence <= hoy);
-  const plan = demo.productos.find(p => p.nombre === producto);
+  const profile = demo.roles[role];
+  const isPromoter = Boolean(profile.promoterName);
+  const { active: portfolio, requests } = creditsForRole(clients, profile.promoterName);
+  const visiblePayments = payments.filter(payment => !profile.promoterName || payment.promoter === profile.promoterName);
+  const visibleCredits = portfolio.filter(credit => (!statusFilter || getStatus(credit) === statusFilter) &&
+    (credit.name + ' ' + credit.id).toLowerCase().includes(searchQuery.trim().toLowerCase()));
+  const dueCredits = portfolio.filter(credit => credit.balance && credit.dueDate <= today);
+  const selectedPlan = demo.products.find(product => product.name === selectedProduct);
 
-  function navegar(destino) {
-    if (menuAbierto) {
-      abrirMenu(false);
-      botonMenu.current?.focus();
+  function navigate(destination) {
+    if (isMenuOpen) {
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
     }
-    cambiarVista(destino);
-    if (destino === 'clientes') buscar('');
-    avisar('');
+    setActiveView(destination);
+    if (destination === 'clients') setSearchQuery('');
+    setNotice('');
     window.scrollTo(0, 0);
   }
 
-  function alta(evento) {
-    evento.preventDefault();
-    if (!promotor) return;
-    const datos = new FormData(evento.currentTarget);
-    const nombre = datos.get('nombre').trim();
-    if (!nombre) return avisar('Escribe el nombre del cliente.');
-    const capital = Number(datos.get('capital'));
-    const plazo = Number(datos.get('plazo'));
-    const tasa = plan.cuotas.length === 1 ? plan.cuotas[0] : Number(datos.get('tasa'));
-    const cuota = cuotaPorCapital(capital, tasa);
-    if (!Number.isFinite(cuota) || cuota <= 0) return avisar('Ingresa una cuota mayor a cero.');
-    const id = 'MC-' + (1049 + clientes.length - ejemplos.length);
-    const inicio = datos.get('inicio');
-    // ponytail: una sola cuota por crédito; si cambian las reglas, usar un calendario por crédito.
-    guardarClientes([...clientes, { id, nombre, telefono: datos.get('telefono'), responsable: perfil.responsable, banco: perfil.banco,
-      producto, capital, cuota, plazo, inicio, saldo: Math.round(cuota * plazo * 100) / 100,
-      pendiente: true, vence: null }]);
-    buscar('');
-    filtrar('');
-    elegirProducto(demo.productos[0].nombre);
-    capturarCapital('');
-    navegar('solicitudes');
-    avisar('Cliente registrado. La solicitud está pendiente de activación por el gerente.');
+  function handleNewClient(event) {
+    event.preventDefault();
+    if (!isPromoter) return;
+    const formData = new FormData(event.currentTarget);
+    const name = formData.get('name').trim();
+    if (!name) return setNotice('Escribe el nombre del cliente.');
+    const principal = Number(formData.get('principal'));
+    const term = Number(formData.get('term'));
+    const rate = selectedPlan.ratesPerThousand.length === 1 ? selectedPlan.ratesPerThousand[0] : Number(formData.get('rate'));
+    const installment = calculateInstallment(principal, rate);
+    if (!Number.isFinite(installment) || installment <= 0) return setNotice('Ingresa una cuota mayor a cero.');
+    const id = 'MC-' + (1049 + clients.length - sampleCredits.length);
+    const startDate = formData.get('startDate');
+    // Demo simplification: one installment per credit; if rules change, use a per-credit schedule.
+    setClients([...clients, { id, name, phone: formData.get('phone'), promoter: profile.promoterName, bank: profile.bank,
+      product: selectedProduct, principal, installment, term, startDate, balance: Math.round(installment * term * 100) / 100,
+      pending: true, dueDate: null }]);
+    setSearchQuery('');
+    setStatusFilter('');
+    setSelectedProduct(demo.products[0].name);
+    setEnteredPrincipal('');
+    navigate('requests');
+    setNotice('Cliente registrado. La solicitud está pendiente de activación por el gerente.');
   }
 
-  function activar(solicitud) {
-    if (promotor) return;
-    const { cada } = demo.productos.find(p => p.nombre === solicitud.producto);
-    guardarClientes(actuales => actuales.map(c => c.id === solicitud.id
-      ? activarCredito(c, perfil.responsable, hoy, cada, demo.festivos) : c));
-    avisar('Crédito ' + solicitud.id + ' activado. Ya se puede cobrar desde Cartera.');
+  function handleNewPromoter(event) {
+    event.preventDefault();
+    if (isPromoter) return;
+    const formData = new FormData(event.currentTarget);
+    const name = formData.get('name').trim();
+    if (!name) return setNotice('Escribe el nombre completo del promotor.');
+    const curp = formData.get('curp').trim().toUpperCase();
+    if (!/^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/.test(curp)) return setNotice('Ingresa una CURP válida de 18 caracteres.');
+    const phone = formData.get('phone').trim();
+    if (!/^\d{10}$/.test(phone)) return setNotice('Ingresa un teléfono de 10 dígitos.');
+    const postalCode = formData.get('postalCode').trim();
+    if (!/^\d{5}$/.test(postalCode)) return setNotice('Ingresa un código postal de 5 dígitos.');
+    setPromoters([...promoters, {
+      id: 'PR-' + String(promoters.length + 1).padStart(3, '0'),
+      name,
+      birthDate: formData.get('birthDate'),
+      curp,
+      phone,
+      street: formData.get('street').trim(),
+      neighborhood: formData.get('neighborhood').trim(),
+      municipality: formData.get('municipality').trim(),
+      postalCode,
+    }]);
+    event.currentTarget.reset();
+    setNotice('Promotor ' + name + ' registrado correctamente.');
   }
 
-  function registrar(evento) {
-    evento.preventDefault();
-    const datos = new FormData(evento.currentTarget);
-    const dia = datos.get('fecha');
-    if (!diaHabil(dia, demo.festivos)) return avisar('Selecciona un día hábil, de lunes a viernes.');
-    const monto = Number(datos.get('monto'));
-    if (monto <= 0 || monto > pendiente(cobro)) return avisar('Ingresa un importe de hasta una cuota pendiente.');
-    const saldo = Math.round((cobro.saldo - monto) * 100) / 100;
-    const resto = Math.round((pendiente(cobro) - monto) * 100) / 100;
-    const frecuencia = demo.productos.find(p => p.nombre === cobro.producto).cada;
-    // ponytail: la demo captura una cuota o un abono parcial; aplicar pagos a varias cuotas requiere su calendario.
-    const vence = resto === 0
-      ? siguientePago(cobro.vence, frecuencia, demo.festivos)
-      : cobro.vence;
-    guardarClientes(clientes.map(c => c.id === cobro.id ? { ...c, saldo, vence, restoCuota: resto || c.cuota } : c));
-    guardarMovimientos([{ ...cobro, fecha: dia, monto, metodo: datos.get('metodo') }, ...movimientos]);
-    seleccionarCobro(null);
-    evento.currentTarget.closest('dialog').close();
-    avisar('Pago registrado en la demo.');
+  function handleActivate(request) {
+    if (isPromoter) return;
+    const { intervalDays } = demo.products.find(product => product.name === request.product);
+    setClients(currentClients => currentClients.map(credit => credit.id === request.id
+      ? activateCredit(credit, profile.promoterName, today, intervalDays, demo.holidays) : credit));
+    setNotice('Crédito ' + request.id + ' activado. Ya se puede cobrar desde Cartera.');
   }
 
-  function abrirCobro(cliente) {
-    seleccionarCobro(cliente);
-    avisar('');
-    document.getElementById('pago').showModal();
+  function handleRegisterPayment(event) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const paymentDate = formData.get('date');
+    if (!isBusinessDay(paymentDate, demo.holidays)) return setNotice('Selecciona un día hábil, de lunes a viernes.');
+    const amount = Number(formData.get('amount'));
+    if (amount <= 0 || amount > getPendingAmount(paymentTarget)) return setNotice('Ingresa un importe de hasta una cuota pendiente.');
+    const balance = Math.round((paymentTarget.balance - amount) * 100) / 100;
+    const remainingAmount = Math.round((getPendingAmount(paymentTarget) - amount) * 100) / 100;
+    const intervalDays = demo.products.find(product => product.name === paymentTarget.product).intervalDays;
+    // Demo simplification: capture one installment or partial payment; applying payments to several installments requires a schedule.
+    const dueDate = remainingAmount === 0
+      ? nextPaymentDate(paymentTarget.dueDate, intervalDays, demo.holidays)
+      : paymentTarget.dueDate;
+    setClients(clients.map(credit => credit.id === paymentTarget.id ? { ...credit, balance, dueDate, remainingInstallment: remainingAmount || credit.installment } : credit));
+    setPayments([{ ...paymentTarget, date: paymentDate, amount, method: formData.get('method') }, ...payments]);
+    setPaymentTarget(null);
+    event.currentTarget.closest('dialog').close();
+    setNotice('Pago registrado en la demo.');
   }
 
-  const secciones = [['cartera', promotor ? 'Mi cartera' : 'Cartera general'],
-    [promotor ? 'alta' : 'clientes', promotor ? 'Capturar cliente' : 'Todos los clientes'],
-    ['solicitudes', promotor ? 'Mis solicitudes' : 'Activar créditos'],
-    ['cobros', promotor ? 'Mis cobros' : 'Movimientos'], ['ajustes', 'Productos'],
-    ...(!promotor ? [['bancos', 'Bancos']] : [])];
+  function openPaymentDialog(credit) {
+    setPaymentTarget(credit);
+    setNotice('');
+    document.getElementById('payment-dialog').showModal();
+  }
 
-  return <div className={promotor ? 'shell promotor' : 'shell'}>
-    <aside className="sidebar" onKeyDown={e => {
-      if (e.key === 'Escape' && menuAbierto) {
-        abrirMenu(false);
-        botonMenu.current?.focus();
+  const sections = [
+    { key: 'portfolio', label: isPromoter ? 'Mi cartera' : 'Cartera general', icon: 'portfolio' },
+    { key: isPromoter ? 'new-client' : 'clients', label: isPromoter ? 'Capturar cliente' : 'Todos los clientes', icon: 'newClient' },
+    { key: 'requests', label: isPromoter ? 'Mis solicitudes' : 'Activar créditos', icon: 'requests' },
+    { key: 'payments', label: isPromoter ? 'Mis cobros' : 'Movimientos', icon: 'payments' },
+    ...(!isPromoter ? [{ key: 'promoters', label: 'Alta de promotores', icon: 'promoters' }] : []),
+    { key: 'products', label: 'Productos', icon: 'settings' },
+    ...(!isPromoter ? [{ key: 'banks', label: 'Bancos', icon: 'banks' }] : []),
+  ];
+
+  return <div className={isPromoter ? 'shell promoter' : 'shell'}>
+    <aside className="sidebar" onKeyDown={event => {
+      if (event.key === 'Escape' && isMenuOpen) {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
       }
     }}>
       <div className="sidebar-header">
-        <div className="marca"><span><Icono tipo="logo" /></span>micredito<span className="punto">.</span></div>
-        {promotor && <button ref={botonMenu} type="button" className="menu-toggle" aria-controls="menu-operacion" aria-expanded={menuAbierto}
-          aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'} onClick={() => abrirMenu(!menuAbierto)}>
-          <Icono tipo={menuAbierto ? 'cerrar' : 'menu'} />
+        <div className="brand"><span><Icon name="logo" /></span>micredito<span className="dot">.</span></div>
+        {isPromoter && <button ref={menuButtonRef} type="button" className="menu-toggle" aria-controls="operations-menu" aria-expanded={isMenuOpen}
+          aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setMenuOpen(!isMenuOpen)}>
+          <Icon name={isMenuOpen ? 'close' : 'menu'} />
         </button>}
       </div>
-      <nav id="menu-operacion" className={menuAbierto ? 'menu-abierto' : undefined} aria-label="Operación">
+      <nav id="operations-menu" className={isMenuOpen ? 'menu-open' : undefined} aria-label="Operación">
         <p>OPERACIÓN</p>
-        {secciones.map(([clave, nombre]) => <button key={clave} aria-current={vista === clave ? 'page' : undefined} onClick={() => navegar(clave)}><Icono tipo={clave === 'clientes' ? 'alta' : clave} />{nombre}</button>)}
+        {sections.map(section => <button key={section.key} aria-current={activeView === section.key ? 'page' : undefined} onClick={() => navigate(section.key)}><Icon name={section.icon} />{section.label}</button>)}
       </nav>
-      <div className="sesion"><span className="avatar">{perfil.nombre[0]}</span><div><b>{perfil.nombre}</b><small>Sesión de demostración</small></div></div>
+      <div className="session"><span className="avatar">{profile.name[0]}</span><div><b>{profile.name}</b><small>Sesión de demostración</small></div></div>
     </aside>
     <div className="workspace">
-      <header className="top"><span>Panel administrativo <i>/</i> <strong>{secciones.find(([clave]) => clave === vista)[1]}</strong></span>
+      <header className="top"><span>Panel administrativo <i>/</i> <strong>{sections.find(section => section.key === activeView).label}</strong></span>
         <div className="role-control" role="group" aria-label="Rol de prueba">
           <span>Rol de prueba</span>
-          {Object.entries(demo.roles).map(([id, r]) => <button key={id} type="button" aria-pressed={rol === id} onClick={() => {
-            if (rol === id) return;
-            abrirMenu(false);
-            cambiarRol(id);
+          {Object.entries(demo.roles).map(([roleId, roleProfile]) => <button key={roleId} type="button" aria-pressed={role === roleId} onClick={() => {
+            if (role === roleId) return;
+            setMenuOpen(false);
+            setRole(roleId);
             window.scrollTo(0, 0);
-            if (vista === 'alta' || vista === 'clientes') cambiarVista(demo.roles[id].responsable ? 'alta' : 'clientes');
-            if (vista === 'bancos') cambiarVista('cartera');
-            buscar('');
-            filtrar('');
-            avisar('');
-          }}>{r.nombre}</button>)}
+            if (activeView === 'new-client' || activeView === 'clients') setActiveView(demo.roles[roleId].promoterName ? 'new-client' : 'clients');
+            if (activeView === 'banks' || activeView === 'promoters') setActiveView('portfolio');
+            setSearchQuery('');
+            setStatusFilter('');
+            setNotice('');
+          }}>{roleProfile.name}</button>)}
         </div>
       </header>
       <main>
-        {vista === 'cartera' && <>
-          <div className="intro"><div aria-live="polite"><p className="eyebrow">COBRANZA · {perfil.nombre.toUpperCase()}</p><h1>{perfil.alcance}</h1><p>{promotor ? perfil.responsable + ' · Banco ' + perfil.banco : 'Clientes de todos los bancos y promotores.'}</p></div>
-            {promotor && <button className="primary" onClick={() => navegar('alta')}><Icono tipo="mas" /> Capturar cliente</button>}
+        {activeView === 'portfolio' && <>
+          <div className="intro"><div aria-live="polite"><p className="eyebrow">COBRANZA · {profile.name.toUpperCase()}</p><h1>{profile.scope}</h1><p>{isPromoter ? profile.promoterName + ' · Banco ' + profile.bank : 'Clientes de todos los bancos y promotores.'}</p></div>
+            {isPromoter && <button className="primary" onClick={() => navigate('new-client')}><Icon name="plus" /> Capturar cliente</button>}
           </div>
-          <section aria-label="Resumen de cartera" className="metricas">
-            <div><span className="tile"><Icono tipo="cartera" /></span><small>Saldo de cartera</small><strong>{dinero.format(cartera.reduce((total, c) => total + c.saldo, 0))}</strong><p>{perfil.alcance}</p></div>
-            <div><span className="tile naranja"><Icono tipo="cobros" /></span><small>Cuotas pendientes</small><strong>{dinero.format(pendientes.reduce((total, c) => total + pendiente(c), 0))}</strong><p>{pendientes.length} créditos con vencimiento al 11 dic.</p></div>
-            <div><span className="tile verde"><Icono tipo="alta" /></span><small>Clientes en cartera</small><strong>{cartera.length}</strong><p>En el alcance de este rol</p></div>
+          <section aria-label="Resumen de cartera" className="metrics">
+            <div><span className="tile"><Icon name="portfolio" /></span><small>Saldo de cartera</small><strong>{currency.format(portfolio.reduce((total, credit) => total + credit.balance, 0))}</strong><p>{profile.scope}</p></div>
+            <div><span className="tile orange"><Icon name="payments" /></span><small>Cuotas pendientes</small><strong>{currency.format(dueCredits.reduce((total, credit) => total + getPendingAmount(credit), 0))}</strong><p>{dueCredits.length} créditos con vencimiento al 11 dic.</p></div>
+            <div><span className="tile green"><Icon name="newClient" /></span><small>Clientes en cartera</small><strong>{portfolio.length}</strong><p>En el alcance de este rol</p></div>
           </section>
           <section className="panel">
             <div className="panelHead"><div><h2>Créditos de clientes</h2><p>Vista de cartera al 11 de diciembre de 2026</p></div></div>
-            <div className="filters"><label className="search"><Icono tipo="buscar" /><input aria-label="Buscar cliente o folio" placeholder="Buscar cliente o folio" value={busqueda} onChange={e => buscar(e.target.value)} /></label>
-              <select aria-label="Filtrar por estado" value={filtro} onChange={e => filtrar(e.target.value)}><option value="">Todos los estados</option>{['Por cobrar','Vencido','Programado','Liquidado'].map(s => <option key={s}>{s}</option>)}</select>
+            <div className="filters"><label className="search"><Icon name="search" /><input aria-label="Buscar cliente o folio" placeholder="Buscar cliente o folio" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} /></label>
+              <select aria-label="Filtrar por estado" value={statusFilter} onChange={event => setStatusFilter(event.target.value)}><option value="">Todos los estados</option>{statusOptions.map(status => <option key={status} value={status}>{statusLabels[status]}</option>)}</select>
             </div>
             <div className="scroll"><table className="mobile-cards" role="table" aria-label="Créditos de clientes"><thead><tr><th>Cliente</th><th>Producto</th><th>Próximo pago</th><th>Cuota</th><th>Saldo</th><th>Estado</th><th>Acción</th></tr></thead>
-              <tbody>{visibles.map(c => <tr key={c.id}>
-                <td><div className="persona"><span className="iniciales">{c.nombre.split(/\s+/).slice(0,2).map(n => n[0]).join('')}</span><div><b>{c.nombre}</b><small>{c.id} · {promotor ? c.responsable : c.banco}</small></div></div></td>
-                <td data-label="Producto">{c.producto}</td><td data-label="Próximo pago">{c.saldo ? fecha.format(new Date(c.vence)) : '—'}</td><td data-label="Cuota">{dinero.format(pendiente(c))}</td><td data-label="Saldo"><b>{dinero.format(c.saldo)}</b></td>
-                <td data-label="Estado"><span className={'badge ' + estado(c).toLowerCase().replaceAll(' ', '-')}>{estado(c)}</span></td>
-                <td>{c.saldo > 0 && <button className="accion" aria-label={'Cobrar a ' + c.nombre} onClick={() => abrirCobro(c)}>Cobrar <Icono tipo="flecha" /></button>}</td>
-              </tr>)}</tbody></table>{!visibles.length && <p className="empty">Sin créditos para esta búsqueda.</p>}</div>
-            <footer>{visibles.length} de {cartera.length} créditos</footer>
+              <tbody>{visibleCredits.map(credit => <tr key={credit.id}>
+                <td><div className="person"><span className="initials">{credit.name.split(/\s+/).slice(0, 2).map(part => part[0]).join('')}</span><div><b>{credit.name}</b><small>{credit.id} · {isPromoter ? credit.promoter : credit.bank}</small></div></div></td>
+                <td data-label="Producto">{credit.product}</td><td data-label="Próximo pago">{credit.balance ? shortDate.format(new Date(credit.dueDate)) : '—'}</td><td data-label="Cuota">{currency.format(getPendingAmount(credit))}</td><td data-label="Saldo"><b>{currency.format(credit.balance)}</b></td>
+                <td data-label="Estado"><span className={'badge ' + getStatus(credit)}>{statusLabels[getStatus(credit)]}</span></td>
+                <td>{credit.balance > 0 && <button className="action" aria-label={'Cobrar a ' + credit.name} onClick={() => openPaymentDialog(credit)}>Cobrar <Icon name="arrow" /></button>}</td>
+              </tr>)}</tbody></table>{!visibleCredits.length && <p className="empty">Sin créditos para esta búsqueda.</p>}</div>
+            <footer>{visibleCredits.length} de {portfolio.length} créditos</footer>
           </section>
         </>}
-        {vista === 'clientes' && !promotor && <>
+        {activeView === 'clients' && !isPromoter && <>
           <div className="intro"><div><h1>Todos los clientes</h1><p>Directorio de clientes de todos los promotores.</p></div></div>
           <section className="panel" aria-label="Directorio de clientes">
-            <div className="panelHead"><h2>{clientes.length} clientes registrados</h2></div>
-            <div className="filters"><label className="search"><Icono tipo="buscar" /><input aria-label="Buscar en el directorio" placeholder="Nombre, folio, promotor o banco" value={busqueda} onChange={e => buscar(e.target.value)} /></label></div>
+            <div className="panelHead"><h2>{clients.length} clientes registrados</h2></div>
+            <div className="filters"><label className="search"><Icon name="search" /><input aria-label="Buscar en el directorio" placeholder="Nombre, folio, promotor o banco" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} /></label></div>
             <div className="scroll"><table><thead><tr><th>Cliente</th><th>Folio</th><th>Teléfono</th><th>Banco</th><th>Promotor</th><th>Producto</th><th>Estado del crédito</th></tr></thead>
-              <tbody>{clientes.filter(c => [c.nombre, c.id, c.responsable, c.banco].some(valor => valor.toLowerCase().includes(busqueda.trim().toLowerCase()))).map(c =>
-                <tr key={c.id}><td><b>{c.nombre}</b></td><td>{c.id}</td><td>{c.telefono || '—'}</td><td>{c.banco}</td><td>{c.responsable}</td><td>{c.producto}</td>
-                  <td><span className={'badge ' + (c.pendiente ? 'por-cobrar' : c.saldo ? 'programado' : 'liquidado')}>{c.pendiente ? 'Pendiente de activación' : c.saldo ? 'Activo' : 'Liquidado'}</span></td></tr>)}</tbody>
+              <tbody>{clients.filter(credit => [credit.name, credit.id, credit.promoter, credit.bank].some(value => value.toLowerCase().includes(searchQuery.trim().toLowerCase()))).map(credit =>
+                <tr key={credit.id}><td><b>{credit.name}</b></td><td>{credit.id}</td><td>{credit.phone || '—'}</td><td>{credit.bank}</td><td>{credit.promoter}</td><td>{credit.product}</td>
+                  <td><span className={'badge ' + (credit.pending ? 'due' : credit.balance ? 'scheduled' : 'settled')}>{credit.pending ? 'Pendiente de activación' : credit.balance ? 'Activo' : 'Liquidado'}</span></td></tr>)}</tbody>
             </table></div>
           </section>
         </>}
-        {vista === 'bancos' && !promotor && <>
+        {activeView === 'banks' && !isPromoter && <>
           <div className="intro"><div><h1>Bancos</h1><p>Clientes y solicitudes de crédito por banco.</p></div></div>
           <section className="panel scroll" aria-label="Bancos">
             <table><thead><tr><th>Banco</th><th>Clientes registrados</th><th>Solicitudes pendientes</th><th>Acción</th></tr></thead>
-              <tbody>{demo.bancos.map(banco => <tr key={banco}>
-                <td><b>{banco}</b></td><td>{clientes.filter(c => c.banco === banco).length}</td>
-                <td>{solicitudes.filter(c => c.banco === banco).length}</td>
-                <td><button className="accion" aria-label={'Ver clientes de ' + banco} onClick={() => { navegar('clientes'); buscar(banco); }}>Ver clientes <Icono tipo="flecha" /></button></td>
+              <tbody>{demo.banks.map(bank => <tr key={bank}>
+                <td><b>{bank}</b></td><td>{clients.filter(credit => credit.bank === bank).length}</td>
+                <td>{requests.filter(request => request.bank === bank).length}</td>
+                <td><button className="action" aria-label={'Ver clientes de ' + bank} onClick={() => { navigate('clients'); setSearchQuery(bank); }}>Ver clientes <Icon name="arrow" /></button></td>
               </tr>)}</tbody>
             </table>
           </section>
         </>}
-        {vista === 'alta' && promotor && <>
+        {activeView === 'promoters' && !isPromoter && <>
+          <div className="intro"><div><p className="eyebrow">PROMOTORES</p><h1>Alta de promotores</h1><p>Registra los datos personales y de contacto del nuevo promotor.</p></div></div>
+          <form className="panel form" onSubmit={handleNewPromoter}>
+            <h2>Datos personales</h2>
+            <div className="fields">
+              <TextInput label="Nombre completo" name="name" autoComplete="name" required maxLength={100} />
+              <TextInput label="Fecha de nacimiento" name="birthDate" type="date" min="1900-01-01" max={today} required />
+              <TextInput label="CURP" name="curp" autoComplete="off" required minLength={18} maxLength={18}
+                pattern="[A-Za-z]{4}[0-9]{6}[HMhm][A-Za-z]{5}[A-Za-z0-9][0-9]"
+                title="18 caracteres: 4 letras, 6 dígitos de fecha, H/M, 5 letras y 2 caracteres alfanuméricos" />
+              <TextInput label="Teléfono" name="phone" type="tel" autoComplete="tel" required pattern="[0-9]{10}" maxLength={10} title="10 dígitos" placeholder="10 dígitos" />
+            </div>
+            <h2>Dirección</h2>
+            <div className="fields">
+              <TextInput label="Calle" name="street" autoComplete="address-line1" required maxLength={120} />
+              <TextInput label="Colonia" name="neighborhood" autoComplete="address-line2" required maxLength={100} />
+              <TextInput label="Municipio" name="municipality" autoComplete="address-level2" required maxLength={100} />
+              <TextInput label="C.P." name="postalCode" autoComplete="postal-code" required inputMode="numeric" pattern="[0-9]{5}" maxLength={5} title="5 dígitos" />
+            </div>
+            <div className="buttons"><button type="button" onClick={() => navigate('portfolio')}>Cancelar</button><button className="primary">Registrar promotor</button></div>
+          </form>
+          {promoters.length > 0 && <section className="panel scroll" aria-label="Promotores registrados">
+            <div className="panelHead"><div><h2>Promotores registrados</h2><p>{promoters.length} {promoters.length === 1 ? 'promotor registrado' : 'promotores registrados'} en esta sesión</p></div></div>
+            <table><thead><tr><th>Promotor</th><th>Fecha de nacimiento</th><th>CURP</th><th>Teléfono</th><th>Dirección</th></tr></thead>
+              <tbody>{promoters.map(promoter => <tr key={promoter.id}>
+                <td><div className="person"><span className="initials">{promoter.name.split(/\s+/).slice(0, 2).map(part => part[0]).join('')}</span><div><b>{promoter.name}</b><small>{promoter.id}</small></div></div></td>
+                <td>{shortDate.format(new Date(promoter.birthDate))}</td><td>{promoter.curp}</td><td>{promoter.phone}</td><td>{promoter.street}, {promoter.neighborhood}, {promoter.municipality}, C.P. {promoter.postalCode}</td>
+              </tr>)}</tbody></table>
+          </section>}
+        </>}
+        {activeView === 'new-client' && isPromoter && <>
           <div className="intro"><div><p className="eyebrow">GESTIÓN DE CARTERA</p><h1>Capturar cliente y crédito</h1><p>Envía el crédito al gerente para que lo active.</p></div></div>
-          <form className="panel form" onSubmit={alta}>
+          <form className="panel form" onSubmit={handleNewClient}>
             <h2>Datos del cliente</h2><div className="fields">
-              <label>Nombre completo<input name="nombre" required maxLength={100} /></label>
-              <label>Teléfono<input name="telefono" type="tel" pattern="[0-9]{10}" title="10 dígitos" placeholder="10 dígitos" required /></label>
-              <label>Promotor<input value={perfil.responsable} readOnly /></label>
-              <label>Banco<input value={perfil.banco} readOnly /></label>
+              <TextInput label="Nombre completo" name="name" required maxLength={100} />
+              <TextInput label="Teléfono" name="phone" type="tel" pattern="[0-9]{10}" title="10 dígitos" placeholder="10 dígitos" required />
+              <TextInput label="Promotor" value={profile.promoterName} readOnly />
+              <TextInput label="Banco" value={profile.bank} readOnly />
             </div>
             <h2>Crédito inicial</h2><div className="fields">
-              <label>Producto<select value={producto} onChange={e => elegirProducto(e.target.value)}>{demo.productos.map(p => <option key={p.nombre}>{p.nombre}</option>)}</select></label>
-              <label>Plazo<select key={producto + '-plazo'} name="plazo">{plan.plazos.map(p => <option value={p} key={p}>{p} {producto === 'Diario' ? 'días hábiles' : 'pagos'}</option>)}</select></label>
-              <label>Capital (MXN)<input type="number" name="capital" min="1" max="1000000" step=".01" value={capitalCapturado} onChange={e => capturarCapital(e.target.value)} required /></label>
-              {plan.cuotas.length > 1 ? <label>Cuota por cada $1,000<select key={producto + '-tasa'} name="tasa">{plan.cuotas.map(c => <option value={c} key={c}>${c}</option>)}</select></label> :
-                <label>{producto === 'Diario' ? 'Cuota diaria calculada' : 'Cuota calculada'}<input readOnly value={Number(capitalCapturado) >= 1 ? dinero.format(cuotaPorCapital(Number(capitalCapturado), plan.cuotas[0])) : ''} placeholder={dinero.format(plan.cuotas[0]) + ' por cada $1,000'} /></label>}
-              <label>Fecha propuesta de desembolso<input type="date" name="inicio" defaultValue={hoy} required min="2020-01-01" max="2099-12-31" /></label>
-            </div><p className="nota">Pagos de lunes a viernes, excepto los festivos configurados.</p>
-            <div className="buttons"><button type="button" onClick={() => navegar('cartera')}>Cancelar</button><button className="primary">Guardar y solicitar activación</button></div>
+              <label>Producto<select value={selectedProduct} onChange={event => setSelectedProduct(event.target.value)}>{demo.products.map(product => <option key={product.name}>{product.name}</option>)}</select></label>
+              <label>Plazo<select key={selectedProduct + '-term'} name="term">{selectedPlan.terms.map(term => <option value={term} key={term}>{term} {selectedProduct === 'Diario' ? 'días hábiles' : 'pagos'}</option>)}</select></label>
+              <label>Capital (MXN)<input type="number" name="principal" min="1" max="1000000" step=".01" value={enteredPrincipal} onChange={event => setEnteredPrincipal(event.target.value)} required /></label>
+              {selectedPlan.ratesPerThousand.length > 1 ? <label>Cuota por cada $1,000<select key={selectedProduct + '-rate'} name="rate">{selectedPlan.ratesPerThousand.map(rate => <option value={rate} key={rate}>${rate}</option>)}</select></label> :
+                <label>{selectedProduct === 'Diario' ? 'Cuota diaria calculada' : 'Cuota calculada'}<input readOnly value={Number(enteredPrincipal) >= 1 ? currency.format(calculateInstallment(Number(enteredPrincipal), selectedPlan.ratesPerThousand[0])) : ''} placeholder={currency.format(selectedPlan.ratesPerThousand[0]) + ' por cada $1,000'} /></label>}
+              <label>Fecha propuesta de desembolso<input type="date" name="startDate" defaultValue={today} required min="2020-01-01" max="2099-12-31" /></label>
+            </div><p className="note">Pagos de lunes a viernes, excepto los festivos configurados.</p>
+            <div className="buttons"><button type="button" onClick={() => navigate('portfolio')}>Cancelar</button><button className="primary">Guardar y solicitar activación</button></div>
           </form>
         </>}
-        {vista === 'solicitudes' && <>
-          <div className="intro"><div><p className="eyebrow">CRÉDITOS</p><h1>{promotor ? 'Mis solicitudes' : 'Activar créditos'}</h1>
-            <p>{promotor ? 'Créditos enviados al gerente. Una vez activos aparecerán en Mi cartera.' : 'Revisa los créditos capturados por los promotores y activa los que correspondan.'}</p></div></div>
+        {activeView === 'requests' && <>
+          <div className="intro"><div><p className="eyebrow">CRÉDITOS</p><h1>{isPromoter ? 'Mis solicitudes' : 'Activar créditos'}</h1>
+            <p>{isPromoter ? 'Créditos enviados al gerente. Una vez activos aparecerán en Mi cartera.' : 'Revisa los créditos capturados por los promotores y activa los que correspondan.'}</p></div></div>
           <section className="panel scroll" aria-label="Solicitudes pendientes">
-            <table className="mobile-cards" role="table" aria-label="Solicitudes de crédito"><thead><tr><th>Cliente</th>{!promotor && <th>Promotor</th>}<th>Producto</th><th>Capital</th><th>Plazo</th><th>Cuota</th><th>Inicio propuesto</th><th>Estado</th>{!promotor && <th>Acción</th>}</tr></thead>
-              <tbody>{solicitudes.map(c => <tr key={c.id}><td><b>{c.nombre}</b><small>{c.id} · {c.telefono}</small></td>
-                {!promotor && <td>{c.responsable}<small>{c.banco}</small></td>}<td data-label="Producto">{c.producto}</td><td data-label="Capital">{dinero.format(c.capital)}</td><td data-label="Plazo">{c.plazo} pagos</td>
-                <td data-label="Cuota">{dinero.format(c.cuota)}</td><td data-label="Inicio propuesto">{fecha.format(new Date(c.inicio))}</td><td data-label="Estado"><span className="badge por-cobrar">Pendiente</span></td>
-                {!promotor && <td><button className="accion" aria-label={'Activar crédito de ' + c.nombre} onClick={() => activar(c)}>Activar <Icono tipo="flecha" /></button></td>}
+            <table className="mobile-cards" role="table" aria-label="Solicitudes de crédito"><thead><tr><th>Cliente</th>{!isPromoter && <th>Promotor</th>}<th>Producto</th><th>Capital</th><th>Plazo</th><th>Cuota</th><th>Inicio propuesto</th><th>Estado</th>{!isPromoter && <th>Acción</th>}</tr></thead>
+              <tbody>{requests.map(request => <tr key={request.id}><td><b>{request.name}</b><small>{request.id} · {request.phone}</small></td>
+                {!isPromoter && <td>{request.promoter}<small>{request.bank}</small></td>}<td data-label="Producto">{request.product}</td><td data-label="Capital">{currency.format(request.principal)}</td><td data-label="Plazo">{request.term} pagos</td>
+                <td data-label="Cuota">{currency.format(request.installment)}</td><td data-label="Inicio propuesto">{shortDate.format(new Date(request.startDate))}</td><td data-label="Estado"><span className="badge due">Pendiente</span></td>
+                {!isPromoter && <td><button className="action" aria-label={'Activar crédito de ' + request.name} onClick={() => handleActivate(request)}>Activar <Icon name="arrow" /></button></td>}
               </tr>)}</tbody></table>
-            {!solicitudes.length && <p className="empty">Sin solicitudes pendientes.</p>}
+            {!requests.length && <p className="empty">Sin solicitudes pendientes.</p>}
           </section>
         </>}
-        {vista === 'cobros' && <>
+        {activeView === 'payments' && <>
           <div className="intro"><div><p className="eyebrow">COBRANZA</p><h1>Movimientos</h1><p>Consulta los abonos registrados durante la demo.</p></div></div>
           <section className="panel scroll"><table className="mobile-cards" role="table" aria-label="Movimientos de cobranza"><thead><tr><th>Cliente</th><th>Fecha</th><th>Importe</th><th>Método</th></tr></thead><tbody>
-            {historial.map((m, i) => <tr key={i}><td><b>{m.nombre}</b><small>{m.id}</small></td><td data-label="Fecha">{fecha.format(new Date(m.fecha))}</td><td data-label="Importe">{dinero.format(m.monto)}</td><td data-label="Método">{m.metodo}</td></tr>)}</tbody></table>
-            {!historial.length && <p className="empty">Aún no hay pagos registrados en esta sesión.</p>}
+            {visiblePayments.map((payment, index) => <tr key={index}><td><b>{payment.name}</b><small>{payment.id}</small></td><td data-label="Fecha">{shortDate.format(new Date(payment.date))}</td><td data-label="Importe">{currency.format(payment.amount)}</td><td data-label="Método">{payment.method}</td></tr>)}</tbody></table>
+            {!visiblePayments.length && <p className="empty">Aún no hay pagos registrados en esta sesión.</p>}
           </section>
         </>}
-        {vista === 'ajustes' && <>
+        {activeView === 'products' && <>
           <div className="intro"><div><p className="eyebrow">CATÁLOGO</p><h1>Productos</h1><p>Plazos y cuotas disponibles para el alta de prueba.</p></div></div>
           <section className="panel scroll"><table className="mobile-cards" role="table" aria-label="Productos de crédito"><thead><tr><th>Producto</th><th>Plazo</th><th>Cuota por cada $1,000</th></tr></thead><tbody>
-            {demo.productos.map(p => <tr key={p.nombre}><td><b>{p.nombre}</b></td><td data-label="Plazo">{p.plazos.join(' o ')} {p.nombre === 'Diario' ? 'días hábiles' : 'pagos'}</td><td data-label="Cuota por cada $1,000">{p.cuotas.map(c => dinero.format(c)).join(' o ')}</td></tr>)}</tbody></table>
-            <footer>Pagos de lunes a viernes · Festivos de ejemplo: {demo.festivos.map(d => fecha.format(new Date(d))).join(', ')}</footer>
+            {demo.products.map(product => <tr key={product.name}><td><b>{product.name}</b></td><td data-label="Plazo">{product.terms.join(' o ')} {product.name === 'Diario' ? 'días hábiles' : 'pagos'}</td><td data-label="Cuota por cada $1,000">{product.ratesPerThousand.map(rate => currency.format(rate)).join(' o ')}</td></tr>)}</tbody></table>
+            <footer>Pagos de lunes a viernes · Festivos de ejemplo: {demo.holidays.map(holiday => shortDate.format(new Date(holiday))).join(', ')}</footer>
           </section>
         </>}
-        <p className={aviso ? 'status' : 'visually-hidden'} role="status">{aviso}</p>
+        <p className={notice ? 'status' : 'visually-hidden'} role="status">{notice}</p>
       </main>
     </div>
-    <dialog id="pago" onClose={() => { seleccionarCobro(null); }}>
-      {cobro && <form className="form" onSubmit={registrar} key={cobro.id}>
-        <h2>Registrar pago</h2><p>{cobro.nombre} · {cobro.id}</p>
-        <dl><div><dt>Cuota pendiente</dt><dd>{dinero.format(pendiente(cobro))}</dd></div><div><dt>Saldo actual</dt><dd>{dinero.format(cobro.saldo)}</dd></div></dl>
+    <dialog id="payment-dialog" onClose={() => { setPaymentTarget(null); }}>
+      {paymentTarget && <form className="form" onSubmit={handleRegisterPayment} key={paymentTarget.id}>
+        <h2>Registrar pago</h2><p>{paymentTarget.name} · {paymentTarget.id}</p>
+        <dl><div><dt>Cuota pendiente</dt><dd>{currency.format(getPendingAmount(paymentTarget))}</dd></div><div><dt>Saldo actual</dt><dd>{currency.format(paymentTarget.balance)}</dd></div></dl>
         <div className="fields">
-          <label>Importe (MXN)<input name="monto" type="number" step=".01" min=".01" max={pendiente(cobro)} defaultValue={pendiente(cobro)} required /></label>
-          <label>Fecha de pago<input name="fecha" type="date" defaultValue={hoy} required /></label>
-          <label>Método<select name="metodo"><option>Efectivo</option><option>Transferencia</option></select></label>
+          <label>Importe (MXN)<input name="amount" type="number" step=".01" min=".01" max={getPendingAmount(paymentTarget)} defaultValue={getPendingAmount(paymentTarget)} required /></label>
+          <label>Fecha de pago<input name="date" type="date" defaultValue={today} required /></label>
+          <label>Método<select name="method"><option>Efectivo</option><option>Transferencia</option></select></label>
         </div>
-        {aviso && <p role="alert" className="error">{aviso}</p>}
-        <div className="buttons"><button type="button" onClick={() => { avisar(''); document.getElementById('pago').close(); }}>Cancelar</button><button className="primary">Registrar pago</button></div>
+        {notice && <p role="alert" className="error">{notice}</p>}
+        <div className="buttons"><button type="button" onClick={() => { setNotice(''); document.getElementById('payment-dialog').close(); }}>Cancelar</button><button className="primary">Registrar pago</button></div>
       </form>}
     </dialog>
   </div>;

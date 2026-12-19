@@ -1,53 +1,53 @@
 {
-  "rolInicial": "gerente",
+  "initialRole": "manager",
   "roles": {
-    "gerente": {
-      "nombre": "Gerente",
-      "alcance": "Toda la cartera"
+    "manager": {
+      "name": "Gerente",
+      "scope": "Toda la cartera"
     },
-    "promotor": {
-      "nombre": "Promotor",
-      "alcance": "Mi cartera",
-      "responsable": "Ana Ruiz",
-      "banco": "Choapas"
+    "promoter": {
+      "name": "Promotor",
+      "scope": "Mi cartera",
+      "promoterName": "Ana Ruiz",
+      "bank": "Choapas"
     }
   },
-  "bancos": ["Choapas", "Agua Dulce"],
-  "festivos": [
+  "banks": ["Choapas", "Agua Dulce"],
+  "holidays": [
     "2026-12-25",
     "2027-01-01"
   ],
-  "productos": [
+  "products": [
     {
-      "nombre": "Diario",
-      "plazos": [
+      "name": "Diario",
+      "terms": [
         28
       ],
-      "cada": 1,
-      "cuotas": [
+      "intervalDays": 1,
+      "ratesPerThousand": [
         50
       ]
     },
     {
-      "nombre": "Semanal",
-      "plazos": [
+      "name": "Semanal",
+      "terms": [
         10,
         12
       ],
-      "cada": 7,
-      "cuotas": [
+      "intervalDays": 7,
+      "ratesPerThousand": [
         155,
         134
       ]
     },
     {
-      "nombre": "Bisemanal",
-      "plazos": [
+      "name": "Bisemanal",
+      "terms": [
         10,
         12
       ],
-      "cada": 14,
-      "cuotas": [
+      "intervalDays": 14,
+      "ratesPerThousand": [
         155
       ]
     }
