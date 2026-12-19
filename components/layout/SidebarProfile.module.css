@@ -1,17 +1,24 @@
 .profile {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-1);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   margin-top: auto;
   padding: var(--space-3) var(--space-2) var(--space-1);
   border-top: 1px solid var(--color-forest-line);
-  color: inherit;
+  color: #ffffff;
   font-size: 13px;
   font-weight: 650;
 }
 
+.caption {
+  color: #a9c2b5;
+  font-size: 12px;
+  font-weight: 400;
+}
+
 .avatar {
   display: grid;
+  flex: 0 0 auto;
   place-items: center;
   width: 36px;
   height: 36px;
