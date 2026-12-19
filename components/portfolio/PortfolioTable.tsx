@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import type { Credit, CreditStatusFilter } from '@/types/credit';
 import { ButtonCommon } from '@/components/common/ButtonCommon';
 import { PanelCommon, PanelHeaderCommon } from '@/components/common/PanelCommon';
@@ -8,11 +9,12 @@ import { SearchFieldCommon } from '@/components/common/SearchFieldCommon';
 import { TableCommon } from '@/components/common/TableCommon';
 import tableStyles from '@/components/common/TableCommon.module.css';
 import { CreditStatusBadge } from '@/components/credits/CreditStatusBadge';
+import { CreditDetailDialog } from '@/components/portfolio/CreditDetailDialog';
 import { STATUS_LABELS, STATUS_OPTIONS } from '@/constants/credits/creditStatus';
 import { formatCurrency } from '@/utils/common/formatCurrency';
 import { formatLongDate, formatShortDate } from '@/utils/common/formatDate';
 import { classNames } from '@/utils/common/classNames';
-import { getCreditStatus, getDaysOverdue, getPendingAmount } from '@/utils/credits/credit';
+import { getCreditStatus, getPendingAmount } from '@/utils/credits/credit';
 import styles from '@/components/portfolio/PortfolioTable.module.css';
 
 interface ManagerFilters {
@@ -49,12 +51,15 @@ export function PortfolioTable({
   onStatusChange,
   onCollect,
 }: PortfolioTableProps) {
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const detailCredit = credits.find(credit => credit.id === detailId);
+
   return (
-    <PanelCommon aria-label="Créditos de clientes">
-      <PanelHeaderCommon
+    <PanelCommon aria-label="Créditos de clientes" className={managerFilters ? styles.managerPanel : undefined}>
+      {managerFilters ? <h1 className={styles.managerTitle}>Créditos de clientes</h1> : <PanelHeaderCommon
         title="Créditos de clientes"
-        description={managerFilters ? undefined : `Vista de cartera al ${formatLongDate(today)}`}
-      />
+        description={`Vista de cartera al ${formatLongDate(today)}`}
+      />}
 
       <div className={classNames(styles.toolbar, managerFilters && styles.managerToolbar)}>
         <SearchFieldCommon
@@ -106,19 +111,16 @@ export function PortfolioTable({
       <TableCommon
         label="Créditos de clientes"
         className={managerFilters ? styles.managerTable : undefined}
+        scrollable={Boolean(managerFilters)}
         isEmpty={credits.length === 0}
         emptyMessage="No hay créditos que coincidan con la búsqueda o el filtro."
         footer={`Mostrando ${credits.length} de ${totalCount} créditos`}
         header={
           <tr>
             <th scope="col">Cliente</th>
-            <th scope="col">{managerFilters ? 'Asesor' : 'Producto'}</th>
+            {!managerFilters && <th scope="col">Producto</th>}
             <th scope="col">{managerFilters ? 'Fecha de pago' : 'Próximo pago'}</th>
-            {managerFilters && <>
-              <th scope="col" className={styles.amount}>Días de atraso</th>
-              <th scope="col" className={styles.amount}>N.º de pago</th>
-            </>}
-            <th scope="col" className={managerFilters ? styles.amount : undefined}>Cuota</th>
+            {!managerFilters && <th scope="col">Cuota</th>}
             <th scope="col" className={managerFilters ? styles.amount : undefined}>Saldo</th>
             <th scope="col">Estado</th>
             <th scope="col">Acción</th>
@@ -128,8 +130,6 @@ export function PortfolioTable({
         {credits.map(credit => {
           const status = getCreditStatus(credit, today);
           const hasPendingBalance = credit.balance > 0;
-          const daysOverdue = getDaysOverdue(credit, today);
-          const lastPaymentDate = lastPaymentDates.get(credit.id);
 
           return (
             <tr key={credit.id}>
@@ -138,34 +138,19 @@ export function PortfolioTable({
                   name={credit.name}
                   showInitials={!managerFilters}
                   meta={managerFilters
-                    ? `${credit.id} · ${credit.bank ?? 'Sin sucursal'} · ${credit.product}`
+                    ? `${credit.id} · ${credit.bank ?? 'Sin sucursal'}`
                     : credit.id}
                 />
               </td>
-              <td data-label={managerFilters ? 'Asesor' : 'Producto'}>
-                {managerFilters ? credit.promoter ?? 'Sin asesor' : credit.product}
-              </td>
+              {!managerFilters && <td data-label="Producto">{credit.product}</td>}
               <td data-label={managerFilters ? 'Fecha de pago' : 'Próximo pago'} className={tableStyles.numeric}>
                 {hasPendingBalance && credit.dueDate ? (
                   <time dateTime={credit.dueDate}>{formatShortDate(credit.dueDate)}</time>
                 ) : '—'}
-                {managerFilters && lastPaymentDate && (
-                  <span className={tableStyles.cellMuted}>
-                    Último: <time dateTime={lastPaymentDate}>{formatShortDate(lastPaymentDate)}</time>
-                  </span>
-                )}
               </td>
-              {managerFilters && <>
-                <td data-label="Días de atraso" className={classNames(tableStyles.numeric, styles.amount)}>
-                  <span className={(daysOverdue ?? 0) > 0 ? styles.late : undefined}>{daysOverdue ?? '—'}</span>
-                </td>
-                <td data-label="N.º de pago" className={classNames(tableStyles.numeric, styles.amount)}>
-                  {credit.paymentNumber ?? '—'}
-                </td>
-              </>}
-              <td data-label="Cuota" className={classNames(tableStyles.numeric, managerFilters && styles.amount)}>
+              {!managerFilters && <td data-label="Cuota" className={tableStyles.numeric}>
                 {formatCurrency(getPendingAmount(credit))}
-              </td>
+              </td>}
               <td data-label="Saldo" className={classNames(tableStyles.numeric, managerFilters && styles.amount)}>
                 <span className={tableStyles.cellMain}>{formatCurrency(credit.balance)}</span>
               </td>
@@ -173,6 +158,11 @@ export function PortfolioTable({
                 <CreditStatusBadge status={status} />
               </td>
               <td className={managerFilters ? styles.actionCell : undefined}>
+                {managerFilters && (
+                  <ButtonCommon size="small" variant="ghost" aria-label={`Ver detalle de ${credit.name}`} onClick={() => setDetailId(credit.id)}>
+                    Ver detalle
+                  </ButtonCommon>
+                )}
                 {hasPendingBalance && (
                   <ButtonCommon
                     variant="ghost"
@@ -190,6 +180,14 @@ export function PortfolioTable({
           );
         })}
       </TableCommon>
+      {managerFilters && (
+        <CreditDetailDialog
+          credit={detailCredit}
+          today={today}
+          lastPaymentDate={detailId ? lastPaymentDates.get(detailId) : undefined}
+          onClose={() => setDetailId(null)}
+        />
+      )}
     </PanelCommon>
   );
 }

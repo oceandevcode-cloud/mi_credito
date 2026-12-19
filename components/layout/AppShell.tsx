@@ -16,7 +16,7 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { role, notice, paymentTarget } = useCreditApp();
+  const { roleId, role, notice, paymentTarget } = useCreditApp();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const sectionKey = findSectionKeyByPath(pathname);
@@ -30,9 +30,10 @@ export function AppShell({ children }: AppShellProps) {
   if (!isAllowed || !sectionKey) return null;
 
   const visibleSections = getVisibleSections(role);
+  const isManagerPortfolio = roleId === 'manager' && sectionKey === 'portfolio';
 
   return (
-    <div className={styles.shell}>
+    <div className={classNames(styles.shell, isManagerPortfolio && styles.viewportShell)}>
       <a href="#contenido" className={styles.skipLink}>
         Saltar al contenido
       </a>
@@ -43,7 +44,7 @@ export function AppShell({ children }: AppShellProps) {
         onCloseMenu={() => setIsMenuOpen(false)}
       />
       <div className={styles.workspace}>
-        <main id="contenido" className={styles.main} tabIndex={-1}>
+        <main id="contenido" className={classNames(styles.main, isManagerPortfolio && styles.viewportMain)} tabIndex={-1}>
           <div
             className={styles.noticeRegion}
             aria-live="polite"

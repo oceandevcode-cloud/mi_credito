@@ -30,10 +30,26 @@
   box-shadow: 0 0 0 3px var(--color-leaf-soft);
 }
 
+.managerPanel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.managerTitle {
+  padding: var(--space-2) var(--space-3);
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.2;
+}
+
 .managerToolbar {
   display: grid;
+  flex: 0 0 auto;
   grid-template-columns: minmax(170px, 1.4fr) repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
+  padding: 0 var(--space-3) var(--space-2);
 }
 
 .managerToolbar > * {
@@ -43,23 +59,42 @@
 
 .managerTable :is(th, td) {
   padding-inline: var(--space-2);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .managerTable td {
   padding-block: var(--space-1);
 }
 
-.managerTable th {
-  white-space: normal;
+.managerTable :is(th, td):first-child {
+  padding-inline-start: var(--space-3);
 }
 
-.managerTable td:nth-child(-n + 2) {
-  white-space: normal;
+.managerTable :is(th, td):last-child {
+  padding-inline-end: var(--space-3);
+  text-align: end;
 }
 
 @media (min-width: 721px) {
-  .managerTable td:first-child {
-    min-width: 145px;
+  .managerTable table {
+    table-layout: fixed;
+  }
+
+  .managerTable th:nth-child(2) {
+    width: 15%;
+  }
+
+  .managerTable th:nth-child(3) {
+    width: 16%;
+  }
+
+  .managerTable th:nth-child(4) {
+    width: 20%;
+  }
+
+  .managerTable th:last-child {
+    width: 180px;
   }
 }
 
@@ -67,9 +102,8 @@
   text-align: end;
 }
 
-.late {
-  color: var(--color-chili-ink);
-  font-weight: 700;
+.actionCell button {
+  padding-inline: var(--space-2);
 }
 
 @media (max-width: 720px) {
@@ -102,7 +136,7 @@
   }
 
   .managerTable tbody tr {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(104px, 30%);
     column-gap: var(--space-2);
     row-gap: var(--space-1);
     margin: 0;
@@ -112,7 +146,9 @@
     border-radius: 0;
   }
 
-  .managerTable tbody td {
+  .managerTable tbody td,
+  .managerTable tbody td:first-child,
+  .managerTable tbody td:last-child {
     padding: 0;
   }
 
@@ -130,8 +166,14 @@
     text-align: start;
   }
 
-  .managerTable tbody .actionCell:has(> button) {
-    grid-column: 3;
+  .managerTable tbody .actionCell {
+    display: flex;
+    grid-column: 1 / -1;
     justify-self: end;
+  }
+
+  .managerTable .actionCell > button {
+    width: auto;
+    min-height: 44px;
   }
 }

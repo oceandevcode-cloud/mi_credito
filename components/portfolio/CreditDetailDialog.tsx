@@ -1,0 +1,67 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { ButtonCommon } from '@/components/common/ButtonCommon';
+import { CreditStatusBadge } from '@/components/credits/CreditStatusBadge';
+import type { Credit } from '@/types/credit';
+import { formatCurrency } from '@/utils/common/formatCurrency';
+import { formatLongDate } from '@/utils/common/formatDate';
+import { getCreditStatus, getDaysOverdue, getPendingAmount } from '@/utils/credits/credit';
+import styles from '@/components/portfolio/CreditDetailDialog.module.css';
+
+interface CreditDetailDialogProps {
+  credit: Credit | undefined;
+  today: string;
+  lastPaymentDate?: string;
+  onClose: () => void;
+}
+
+export function CreditDetailDialog({ credit, today, lastPaymentDate, onClose }: CreditDetailDialogProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (credit && !dialog.open) dialog.showModal();
+    if (!credit && dialog.open) dialog.close();
+  }, [credit]);
+
+  const dueDate = credit && credit.balance > 0 ? credit.dueDate : null;
+
+  return (
+    <dialog ref={dialogRef} className={styles.dialog} aria-labelledby="credit-detail-title" onClose={onClose}>
+      {credit && (
+        <>
+          <header className={styles.header}>
+            <div>
+              <p className={styles.reference}>Crédito {credit.id}</p>
+              <h2 id="credit-detail-title">{credit.name}</h2>
+              <CreditStatusBadge status={getCreditStatus(credit, today)} />
+            </div>
+            <form method="dialog">
+              <ButtonCommon type="submit">Cerrar</ButtonCommon>
+            </form>
+          </header>
+
+          <dl className={styles.details}>
+            <div><dt>Saldo</dt><dd>{formatCurrency(credit.balance)}</dd></div>
+            <div><dt>Cuota pendiente</dt><dd>{formatCurrency(getPendingAmount(credit))}</dd></div>
+            <div><dt>Asesor</dt><dd>{credit.promoter ?? 'Sin asesor'}</dd></div>
+            <div><dt>Sucursal</dt><dd>{credit.bank ?? 'Sin sucursal'}</dd></div>
+            <div><dt>Producto</dt><dd>{credit.product}</dd></div>
+            <div><dt>N.º de pago</dt><dd>{credit.paymentNumber ?? '—'}</dd></div>
+            <div>
+              <dt>Fecha programada</dt>
+              <dd>{dueDate ? <time dateTime={dueDate}>{formatLongDate(dueDate)}</time> : '—'}</dd>
+            </div>
+            <div><dt>Días de atraso</dt><dd>{getDaysOverdue(credit, today) ?? '—'}</dd></div>
+            <div>
+              <dt>Último pago</dt>
+              <dd>{lastPaymentDate ? <time dateTime={lastPaymentDate}>{formatLongDate(lastPaymentDate)}</time> : 'Sin registro'}</dd>
+            </div>
+          </dl>
+        </>
+      )}
+    </dialog>
+  );
+}

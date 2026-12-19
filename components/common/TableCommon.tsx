@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { classNames } from '@/utils/common/classNames';
 import styles from '@/components/common/TableCommon.module.css';
 
 interface TableCommonProps {
@@ -9,6 +10,7 @@ interface TableCommonProps {
   isEmpty?: boolean;
   emptyMessage?: string;
   className?: string;
+  scrollable?: boolean;
 }
 
 /** Shared data table: horizontal scroll on desktop and labeled cards on mobile. */
@@ -20,10 +22,16 @@ export function TableCommon({
   isEmpty = false,
   emptyMessage = 'No hay información para mostrar.',
   className,
+  scrollable = false,
 }: TableCommonProps) {
   return (
-    <div className={className}>
-      <div className={styles.scroll}>
+    <div className={classNames(className, scrollable && styles.scrollable)}>
+      <div
+        className={styles.scroll}
+        tabIndex={scrollable ? 0 : undefined}
+        role={scrollable ? 'region' : undefined}
+        aria-label={scrollable ? label : undefined}
+      >
         <table className={styles.table} aria-label={label}>
           <thead>{header}</thead>
           <tbody>{children}</tbody>

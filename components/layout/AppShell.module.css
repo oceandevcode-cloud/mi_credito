@@ -11,6 +11,15 @@
   min-width: 0;
 }
 
+.viewportShell {
+  height: 100dvh;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.viewportShell .workspace {
+  min-height: 0;
+}
+
 .main {
   flex: 1;
   width: 100%;
@@ -21,6 +30,14 @@
 
 .main:focus {
   outline: none;
+}
+
+.viewportMain {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-3) clamp(12px, 3vw, 36px);
+  padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
 }
 
 .skipLink {
@@ -83,6 +100,10 @@
 @media (max-width: 1024px) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .viewportShell {
+    grid-template-rows: auto minmax(0, 1fr);
   }
 
   .noticeRegion {

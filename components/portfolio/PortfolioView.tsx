@@ -40,9 +40,9 @@ export function PortfolioView() {
 
   return (
     <>
-      <PageHeaderCommon
+      {!isManager && <PageHeaderCommon
         title={role.scopeLabel}
-        description={isManager ? undefined : `${role.scope.promoterName}, banco ${role.scope.bank}.`}
+        description={`${role.scope.promoterName}, banco ${role.scope.bank}.`}
         actions={
           role.can.createClient ? (
             <ButtonLinkCommon href="/clients/new" variant="primary" icon="plus">
@@ -50,7 +50,7 @@ export function PortfolioView() {
             </ButtonLinkCommon>
           ) : undefined
         }
-      />
+      />}
       {isManager ? <ManagerPortfolioSummary summary={summary} /> : (
         <>
           <PortfolioHero summary={summary} today={today} />
