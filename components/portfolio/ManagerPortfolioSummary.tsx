@@ -1,7 +1,7 @@
 import type { PortfolioSummary } from '@/utils/portfolio/summarizePortfolio';
 import { formatCurrency } from '@/utils/common/formatCurrency';
 import { IconCommon } from '@/components/common/IconCommon';
-import styles from '@/components/portfolio/ManagerPortfolioSummary.module.css';
+import styles from '@/components/portfolio/PortfolioSummary.module.css';
 
 export function ManagerPortfolioSummary({ summary }: { summary: PortfolioSummary }) {
   const healthyPercent = summary.totalBalance > 0 ? (summary.healthyBalance / summary.totalBalance) * 100 : 0;
@@ -30,7 +30,7 @@ export function ManagerPortfolioSummary({ summary }: { summary: PortfolioSummary
   return (
     <section className={styles.summary} aria-label="Resumen de cartera">
       <dl className={styles.totals}>
-        <div className={styles.total}>
+        <div>
           <dt className={styles.metricLabel}><IconCommon name="portfolio" size={15} /> Cartera total</dt>
           <dd className={styles.amount}>{formatCurrency(summary.totalBalance)}</dd>
           <dd className={styles.note}>{activeCredits} {activeCredits === 1 ? 'crédito activo' : 'créditos activos'}</dd>
@@ -41,7 +41,7 @@ export function ManagerPortfolioSummary({ summary }: { summary: PortfolioSummary
           <dd className={styles.note}>Pagos del día</dd>
         </div>
       </dl>
-      <div className={styles.health}>
+      <div className={styles.groups}>
         {healthGroups.map(group => (
           <dl key={group.label} className={group.className}>
             <div>

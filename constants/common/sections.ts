@@ -16,7 +16,7 @@ const SECTION_CONFIG: Record<SectionKey, SectionConfig> = {
   clients: {
     path: '/clients',
     icon: 'newClient',
-    label: () => 'Todos los clientes',
+    label: () => 'Clientes',
   },
   'new-client': {
     path: '/clients/new',
@@ -36,7 +36,7 @@ const SECTION_CONFIG: Record<SectionKey, SectionConfig> = {
   promoters: {
     path: '/promoters',
     icon: 'promoters',
-    label: () => 'Alta de promotores',
+    label: () => 'Alta de ejecutivos',
   },
   products: {
     path: '/products',

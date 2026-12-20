@@ -12,8 +12,8 @@ export function PromotersView() {
   return (
     <>
       <PageHeaderCommon
-        title="Alta de promotores"
-        description="Registra los datos personales y de contacto del nuevo promotor."
+        title="Alta de ejecutivos"
+        description="Registra los datos personales y de contacto del nuevo ejecutivo."
       />
       <div className={styles.stack}>
         <PromoterForm />

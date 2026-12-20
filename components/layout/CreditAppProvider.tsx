@@ -108,13 +108,13 @@ export function CreditAppProvider({ children }: CreditAppProviderProps) {
     const rate =
       productPlan.ratesPerThousand.length === 1 ? productPlan.ratesPerThousand[0] : Number(input.rate);
     if (!productPlan.ratesPerThousand.includes(rate)) {
-      showError('Selecciona una cuota válida.');
+      showError('Selecciona un pago moda válido.');
       return false;
     }
 
     const installment = calculateInstallment(principal, rate);
     if (!Number.isFinite(installment) || installment <= 0) {
-      showError('Ingresa una cuota mayor a cero.');
+      showError('Ingresa un pago moda mayor a cero.');
       return false;
     }
 
@@ -149,13 +149,13 @@ export function CreditAppProvider({ children }: CreditAppProviderProps) {
 
   function createPromoter(input: PromoterDraft): boolean {
     if (!role.can.createPromoter) {
-      showError('No tienes permiso para registrar promotores.');
+      showError('No tienes permiso para registrar ejecutivos.');
       return false;
     }
 
     const name = input.name.trim();
     if (!name) {
-      showError('Escribe el nombre completo del promotor.');
+      showError('Escribe el nombre completo del ejecutivo.');
       return false;
     }
 
@@ -202,7 +202,7 @@ export function CreditAppProvider({ children }: CreditAppProviderProps) {
       postalCode,
     };
     dispatch({ type: 'promoter/created', payload: promoter });
-    showNotice(`Promotor ${name} registrado correctamente.`, 'success');
+    showNotice(`Ejecutivo ${name} registrado correctamente.`, 'success');
     return true;
   }
 
@@ -256,7 +256,7 @@ export function CreditAppProvider({ children }: CreditAppProviderProps) {
     const pendingAmount = getPendingAmount(currentCredit);
     const amount = Number(input.amount);
     if (!Number.isFinite(amount) || amount <= 0 || amount > pendingAmount) {
-      showError('Ingresa un importe mayor a cero y hasta la cuota pendiente.');
+      showError('Ingresa un importe mayor a cero y hasta el pago moda pendiente.');
       return false;
     }
 

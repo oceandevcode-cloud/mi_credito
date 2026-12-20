@@ -56,8 +56,8 @@ export function PortfolioTable({
 }: PortfolioTableProps) {
   const [detailId, setDetailId] = useState<string | null>(null);
   const detailCredit = credits.find(credit => credit.id === detailId);
-  const paymentLabel = managerFilters ? 'Pago moda' : 'Cuota';
-  const balanceLabel = managerFilters ? 'Cartera actual' : 'Saldo';
+  const paymentLabel = 'Pago moda';
+  const balanceLabel = 'Cartera actual';
 
   return (
     <PanelCommon aria-label="Créditos de clientes" className={managerFilters ? styles.managerPanel : undefined}>
@@ -173,7 +173,14 @@ export function PortfolioTable({
               {managerFilters && (
                 <td data-label="Inicio / Fin" className={classNames(tableStyles.numeric, styles.termDates)}>
                   {credit.startDate ? <time dateTime={credit.startDate}>{formatNumericDate(credit.startDate)}</time> : <span>—</span>}
-                  {endDate ? <time dateTime={endDate}>{formatNumericDate(endDate)}</time> : <span>—</span>}
+                  <span className={styles.endDate}>
+                    {endDate ? (
+                      <>
+                        <span className={styles.dateArrow} aria-hidden="true">→</span>
+                        <time dateTime={endDate}>{formatNumericDate(endDate)}</time>
+                      </>
+                    ) : '—'}
+                  </span>
                 </td>
               )}
               <td data-label={managerFilters ? 'Fecha de pago' : 'Próximo pago'} className={tableStyles.numeric}>

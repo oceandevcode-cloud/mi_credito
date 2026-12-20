@@ -16,10 +16,10 @@ export function ProductsView({ products, holidays }: ProductsViewProps) {
     <>
       <PageHeaderCommon
         title="Productos"
-        description="Plazos y cuotas disponibles para capturar créditos nuevos."
+        description="Plazos y pagos moda disponibles para capturar créditos nuevos."
       />
       <PanelCommon aria-label="Productos de crédito">
-        <PanelHeaderCommon title="Catálogo de productos" description="Cuota por cada $1,000 de capital." />
+        <PanelHeaderCommon title="Catálogo de productos" description="Pago moda por cada $1,000 de capital." />
         <TableCommon
           label="Productos de crédito"
           footer={`Los pagos se registran de lunes a viernes. Festivos de ejemplo: ${holidays
@@ -29,7 +29,7 @@ export function ProductsView({ products, holidays }: ProductsViewProps) {
             <tr>
               <th scope="col">Producto</th>
               <th scope="col">Plazo</th>
-              <th scope="col">Cuota por cada $1,000</th>
+              <th scope="col">Pago moda por cada $1,000</th>
             </tr>
           }
         >
@@ -41,7 +41,7 @@ export function ProductsView({ products, holidays }: ProductsViewProps) {
               <td data-label="Plazo">
                 {product.terms.join(' o ')} {product.name === 'Diario' ? 'días hábiles' : 'pagos'}
               </td>
-              <td data-label="Cuota por cada $1,000" className={tableStyles.numeric}>
+              <td data-label="Pago moda por cada $1,000" className={tableStyles.numeric}>
                 {product.ratesPerThousand.map(rate => formatCurrency(rate)).join(' o ')}
               </td>
             </tr>

@@ -11,16 +11,16 @@ interface PromotersTableProps {
 
 export function PromotersTable({ promoters }: PromotersTableProps) {
   return (
-    <PanelCommon aria-label="Promotores registrados">
+    <PanelCommon aria-label="Ejecutivos registrados">
       <PanelHeaderCommon
-        title="Promotores registrados"
-        description={`${promoters.length} ${promoters.length === 1 ? 'promotor registrado' : 'promotores registrados'} en esta sesión`}
+        title="Ejecutivos registrados"
+        description={`${promoters.length} ${promoters.length === 1 ? 'ejecutivo registrado' : 'ejecutivos registrados'} en esta sesión`}
       />
       <TableCommon
-        label="Promotores registrados"
+        label="Ejecutivos registrados"
         header={
           <tr>
-            <th scope="col">Promotor</th>
+            <th scope="col">Ejecutivo</th>
             <th scope="col">Fecha de nacimiento</th>
             <th scope="col">CURP</th>
             <th scope="col">Teléfono</th>

@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { ClientsView } from '@/components/clients/ClientsView';
 
 export const metadata: Metadata = {
-  title: 'Todos los clientes',
+  title: 'Clientes',
 };
 
 export default function ClientsPage() {

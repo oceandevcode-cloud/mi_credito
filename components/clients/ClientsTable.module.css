@@ -5,6 +5,72 @@
   padding: 0 var(--space-6) var(--space-4);
 }
 
+.managerPanel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.managerToolbar {
+  flex: 0 0 auto;
+  padding: var(--space-2) var(--space-3);
+}
+
+.managerToolbar > * {
+  width: 100%;
+  min-width: 0;
+}
+
+.managerToolbar .managerSearch {
+  min-height: 46px;
+  border-radius: var(--radius-md);
+}
+
+.managerTable table {
+  font-size: 14.5px;
+}
+
+.managerTable th {
+  font-size: 13px;
+  overflow-wrap: normal;
+}
+
+.managerTable :is(th, td) {
+  padding-inline: var(--space-2);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.managerTable td {
+  padding-block: var(--space-1);
+}
+
+.managerTable :is(th, td):first-child {
+  padding-inline-start: var(--space-3);
+}
+
+.managerTable :is(th, td):last-child {
+  padding-inline-end: var(--space-3);
+}
+
+.managerTable tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--color-surface-muted) 35%, var(--color-surface));
+}
+
+.managerTable tbody tr:is(:hover, :focus-within) {
+  background: var(--color-surface-muted);
+}
+
 @media (max-width: 720px) {
   .toolbar {
     padding: 0 var(--space-4) var(--space-3);

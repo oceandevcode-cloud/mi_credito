@@ -16,7 +16,7 @@ export function PortfolioHero({ summary, today }: PortfolioHeroProps) {
         ? '1 crédito por cobrar'
         : `${summary.dueNowCount} créditos por cobrar`;
 
-  const mixDescription = `Cuotas por cobrar: vencido ${formatCurrency(summary.overdueAmount)}, vence hoy ${formatCurrency(summary.dueTodayAmount)}, programado ${formatCurrency(summary.scheduledAmount)}.`;
+  const mixDescription = `Pagos moda por cobrar: vencido ${formatCurrency(summary.overdueAmount)}, vence hoy ${formatCurrency(summary.dueTodayAmount)}, programado ${formatCurrency(summary.scheduledAmount)}.`;
 
   return (
     <section className={styles.hero} aria-label="Ruta de cobranza de hoy">
@@ -26,11 +26,11 @@ export function PortfolioHero({ summary, today }: PortfolioHeroProps) {
         <p className={styles.caption}>
           {pendingLabel} al {formatLongDate(today)}
         </p>
-        <p className={styles.detail}>Cuotas vencidas y con vencimiento hoy en tu cartera.</p>
+        <p className={styles.detail}>Pagos vencidos y con vencimiento hoy en tu cartera.</p>
       </div>
 
       <div className={styles.mix}>
-        <p className={styles.mixLabel}>Cuotas por cobrar</p>
+        <p className={styles.mixLabel}>Pagos moda por cobrar</p>
         <div className={styles.bar} role="img" aria-label={mixDescription}>
           <span
             className={`${styles.segment} ${styles.segmentOverdue}`}

@@ -23,7 +23,7 @@ export function PortfolioStats({ summary }: PortfolioStatsProps) {
       <div className={styles.stat}>
         <dt className={styles.term}>Por cobrar hoy</dt>
         <dd className={styles.value}>{formatCurrency(summary.amountDueNow)}</dd>
-        <p className={styles.note}>{pluralize(summary.dueNowCount, 'cuota pendiente', 'cuotas pendientes')}</p>
+        <p className={styles.note}>{pluralize(summary.dueNowCount, 'pago pendiente', 'pagos pendientes')}</p>
       </div>
       <div className={styles.stat}>
         <dt className={styles.term}>Clientes en cartera</dt>

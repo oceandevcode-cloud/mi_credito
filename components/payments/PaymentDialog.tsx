@@ -69,7 +69,7 @@ export function PaymentDialog() {
 
           <dl className={styles.summary}>
             <div>
-              <dt>Cuota pendiente</dt>
+              <dt>Pago moda pendiente</dt>
               <dd>{formatCurrency(pendingAmount)}</dd>
             </div>
             <div>

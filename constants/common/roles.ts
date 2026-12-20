@@ -14,7 +14,7 @@ export const ROLES: Record<RoleId, Role> = {
     can: { createClient: false, activateCredits: true, createPromoter: true },
   },
   promoter: {
-    name: 'Promotor',
+    name: 'Ejecutivo',
     scopeLabel: 'Mi cartera',
     scope: { type: 'promoter', promoterName: 'Ana Ruiz', bank: 'Choapas' },
     sections: ['portfolio', 'new-client', 'requests', 'payments', 'products'],

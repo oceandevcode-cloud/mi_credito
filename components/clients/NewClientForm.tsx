@@ -24,7 +24,7 @@ export function NewClientForm() {
   const [enteredPrincipal, setEnteredPrincipal] = useState('');
 
   const selectedProduct = products.find(product => product.name === selectedProductName) ?? products[0];
-  const promoterName = role.scope.promoterName ?? 'Sin promotor asignado';
+  const promoterName = role.scope.promoterName ?? 'Sin ejecutivo asignado';
   const bankName = role.scope.bank ?? 'Sin banco asignado';
 
   const singleRate = selectedProduct.ratesPerThousand.length === 1 ? selectedProduct.ratesPerThousand[0] : null;
@@ -75,7 +75,7 @@ export function NewClientForm() {
             placeholder="9611234567"
             required
           />
-          <TextFieldCommon label="Promotor" value={promoterName} readOnly />
+          <TextFieldCommon label="Ejecutivo" value={promoterName} readOnly />
           <TextFieldCommon label="Banco" value={bankName} readOnly />
         </FormGridCommon>
 
@@ -114,7 +114,7 @@ export function NewClientForm() {
           />
           {selectedProduct.ratesPerThousand.length > 1 ? (
             <SelectFieldCommon
-              label="Cuota por cada $1,000"
+              label="Pago moda por cada $1,000"
               name="rate"
               key={`${selectedProduct.name}-rate`}
               defaultValue={String(selectedProduct.ratesPerThousand[0])}
@@ -127,7 +127,7 @@ export function NewClientForm() {
             </SelectFieldCommon>
           ) : (
             <TextFieldCommon
-              label={selectedProduct.name === 'Diario' ? 'Cuota diaria calculada' : 'Cuota calculada'}
+              label={selectedProduct.name === 'Diario' ? 'Pago moda diario calculado' : 'Pago moda calculado'}
               value={computedInstallment > 0 ? formatCurrency(computedInstallment) : ''}
               placeholder={`${formatCurrency(selectedProduct.ratesPerThousand[0])} por cada $1,000`}
               readOnly

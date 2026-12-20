@@ -17,7 +17,7 @@ export function RequestsView() {
 
   const title = canActivate ? 'Activar créditos' : 'Mis solicitudes';
   const description = canActivate
-    ? 'Revisa los créditos capturados por los promotores y activa los que correspondan.'
+    ? 'Revisa los créditos capturados por los ejecutivos y activa los que correspondan.'
     : 'Créditos enviados al gerente. Cuando se activen aparecerán en tu cartera.';
 
   return (
@@ -35,11 +35,11 @@ export function RequestsView() {
           header={
             <tr>
               <th scope="col">Cliente</th>
-              {showPromoter && <th scope="col">Promotor</th>}
+              {showPromoter && <th scope="col">Ejecutivo</th>}
               <th scope="col">Producto</th>
               <th scope="col">Capital</th>
               <th scope="col">Plazo</th>
-              <th scope="col">Cuota</th>
+              <th scope="col">Pago moda</th>
               <th scope="col">Inicio propuesto</th>
               <th scope="col">Estado</th>
               {canActivate && <th scope="col">Acción</th>}
@@ -61,8 +61,8 @@ export function RequestsView() {
                   <span className={tableStyles.cellMuted}>{clientMeta}</span>
                 </td>
                 {showPromoter && (
-                  <td data-label="Promotor">
-                    <span className={tableStyles.cellMain}>{request.promoter ?? 'Sin promotor'}</span>
+                  <td data-label="Ejecutivo">
+                    <span className={tableStyles.cellMain}>{request.promoter ?? 'Sin ejecutivo'}</span>
                     <span className={tableStyles.cellMuted}>{request.bank ?? 'Sin banco'}</span>
                   </td>
                 )}
@@ -71,7 +71,7 @@ export function RequestsView() {
                   {formatCurrency(request.principal)}
                 </td>
                 <td data-label="Plazo">{termLabel}</td>
-                <td data-label="Cuota" className={tableStyles.numeric}>
+                <td data-label="Pago moda" className={tableStyles.numeric}>
                   {formatCurrency(request.installment)}
                 </td>
                 <td data-label="Inicio propuesto" className={tableStyles.numeric}>

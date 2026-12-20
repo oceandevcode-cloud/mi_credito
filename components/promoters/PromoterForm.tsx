@@ -36,8 +36,8 @@ export function PromoterForm() {
   }
 
   return (
-    <PanelCommon aria-label="Alta de promotores">
-      <FormCommon onSubmit={handleSubmit} aria-label="Alta de promotores">
+    <PanelCommon aria-label="Alta de ejecutivos">
+      <FormCommon onSubmit={handleSubmit} aria-label="Alta de ejecutivos">
         <FormSectionTitleCommon>Datos personales</FormSectionTitleCommon>
         <FormGridCommon>
           <TextFieldCommon
@@ -116,7 +116,7 @@ export function PromoterForm() {
         <FormActionsCommon>
           <ButtonLinkCommon href="/">Cancelar</ButtonLinkCommon>
           <ButtonCommon type="submit" variant="primary">
-            Registrar promotor
+            Registrar ejecutivo
           </ButtonCommon>
         </FormActionsCommon>
       </FormCommon>
