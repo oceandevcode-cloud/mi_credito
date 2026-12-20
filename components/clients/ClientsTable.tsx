@@ -49,6 +49,19 @@ export function ClientsTable({
 }: ClientsTableProps) {
   return (
     <PanelCommon aria-label="Clientes" className={managerView ? styles.managerPanel : undefined}>
+      <div className={styles.directoryIntro}>
+        <div>
+          <p className={styles.directoryKicker}>Directorio</p>
+          <h2 className={styles.directoryTitle}>Clientes</h2>
+          <p className={styles.directoryDescription}>
+            Consulta la cartera y abre una ficha para ver el crédito completo.
+          </p>
+        </div>
+        <div className={styles.directoryCount} aria-label={`${clients.length} clientes visibles`}>
+          <strong>{clients.length}</strong>
+          <span>visibles</span>
+        </div>
+      </div>
       <div className={classNames(styles.toolbar, managerView && styles.managerToolbar)}>
         <SearchFieldCommon
           label="Buscar cliente o folio"
