@@ -5,7 +5,7 @@
   min-width: 0;
 }
 
-/* Top bar: back link + client pager */
+/* Top bar: return link + quick client search */
 .topBar {
   display: flex;
   flex-wrap: wrap;
@@ -16,12 +16,13 @@
 }
 
 .detailSearchForm {
+  position: relative;
   display: flex;
-  flex: 1 1 280px;
-  justify-content: center;
+  flex: 0 1 520px;
+  margin-inline-start: auto;
   gap: 6px;
   min-width: 180px;
-  max-width: 390px;
+  max-width: 520px;
 }
 
 .detailSearch {
@@ -35,71 +36,93 @@
   font-size: 13px;
 }
 
-.detailSearchButton {
-  min-height: 36px;
-  padding: 0 12px;
+.searchResults {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 5px);
+  right: 0;
+  width: min(620px, 92vw);
+  max-height: min(420px, 60vh);
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 14px 30px -16px rgb(21 37 30 / 35%);
+}
+
+.searchResult {
+  display: grid;
+  grid-template-columns: 34px minmax(130px, 1.2fr) minmax(150px, 1fr) auto;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+  padding: 7px 8px;
   border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-forest);
-  color: #fff;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-ink);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  text-align: start;
   cursor: pointer;
+}
+
+.searchResult:hover,
+.searchResult:focus-visible {
+  background: var(--color-surface-muted);
+  outline: none;
+}
+
+.searchResultInitials {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-leaf-soft);
+  color: var(--color-leaf-strong);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.searchResultInfo,
+.searchResultMeta {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.searchResultInfo strong {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchResultInfo small,
+.searchResultMeta {
+  color: var(--color-muted);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+.searchResultMeta span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchEmpty {
+  margin: 0;
+  padding: 14px 12px;
+  color: var(--color-muted);
+  font-size: 13px;
 }
 
 .back {
   margin-inline-start: -12px;
-}
-
-.pager {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin-inline-end: -6px;
-}
-
-.pagerButton,
-.pagerButtonDisabled {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-
-.pagerButton:hover {
-  border-color: var(--color-line-strong);
-  background: var(--color-surface-muted);
-}
-
-.pagerButtonDisabled {
-  border-color: transparent;
-  background: transparent;
-  color: var(--color-line-strong);
-  cursor: default;
-}
-
-.pagerCount {
-  min-width: 52px;
-  padding: 0 4px;
-  color: var(--color-muted);
-  font-size: 12.5px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  white-space: nowrap;
 }
 
 .missing {
@@ -983,35 +1006,31 @@
     gap: 6px;
   }
 
-  .pager {
-    margin-inline-end: 0;
-  }
-
   .detailSearchForm {
     order: 3;
     flex-basis: 100%;
+    margin-inline-start: 0;
     max-width: none;
+  }
+
+  .searchResults {
+    width: 100%;
+  }
+
+  .searchResult {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+  }
+
+  .searchResultMeta {
+    display: flex;
+    grid-column: 2 / -1;
+    grid-row: 2;
+    flex-direction: row;
+    gap: 2px 8px;
   }
 
   .topBar .back {
     min-height: 44px;
-  }
-
-  .pagerLabel {
-    display: none;
-  }
-
-  .pagerButton,
-  .pagerButtonDisabled {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 8px;
-  }
-
-  .pagerCount {
-    min-width: 0;
-    padding: 0 3px;
-    font-size: 12px;
   }
 
   .profile {

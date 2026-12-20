@@ -1,10 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useState, type FocusEvent, type FormEvent } from 'react';
 import { ButtonLinkCommon } from '@/components/common/ButtonLinkCommon';
-import { IconCommon } from '@/components/common/IconCommon';
 import { SearchFieldCommon } from '@/components/common/SearchFieldCommon';
 import { ClientCreditHistory } from '@/components/clients/ClientCreditHistory';
 import { ClientProfileCard } from '@/components/clients/ClientProfileCard';
@@ -14,9 +12,7 @@ import { useCreditApp } from '@/hooks/common/useCreditApp';
 import {
   filterDirectoryClients,
   buildDirectorySearch,
-  getClientPeers,
   parseDirectoryFilters,
-  type ClientPeers,
 } from '@/utils/clients/clientDirectory';
 import {
   getClientCredits,
@@ -33,29 +29,47 @@ interface ClientDetailViewProps {
   directorySearch?: string;
 }
 
-interface ClientPagerProps {
-  peers: ClientPeers;
-  previousName: string;
-  nextName: string;
-  directorySearch: string;
-}
-
 interface DetailSearchProps {
   directorySearch: string;
+  clients: ReturnType<typeof useCreditApp>['clients'];
+  managerView: boolean;
 }
 
-function DetailSearch({ directorySearch }: DetailSearchProps) {
+function DetailSearch({ directorySearch, clients, managerView }: DetailSearchProps) {
   const router = useRouter();
   const filters = parseDirectoryFilters(new URLSearchParams(directorySearch));
   const [query, setQuery] = useState(filters.query);
+  const [isOpen, setIsOpen] = useState(false);
+  const directoryClients = filterDirectoryClients(clients, { ...filters, query: '' }, managerView);
+  const matches = filterDirectoryClients(directoryClients, { ...filters, query }, managerView).slice(0, 7);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (matches[0]) {
+      router.push(`/clients/${matches[0].id}${buildDirectorySearch({ ...filters, query })}`);
+      setIsOpen(false);
+      return;
+    }
     router.push(buildDirectorySearch({ ...filters, query }) || '/clients');
   }
 
+  function handleBlur(event: FocusEvent<HTMLFormElement>) {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsOpen(false);
+  }
+
+  function selectClient(id: string) {
+    router.push(`/clients/${id}${buildDirectorySearch({ ...filters, query })}`);
+    setIsOpen(false);
+  }
+
   return (
-    <form className={styles.detailSearchForm} onSubmit={handleSubmit} role="search">
+    <form
+      className={styles.detailSearchForm}
+      onSubmit={handleSubmit}
+      onFocus={() => setIsOpen(true)}
+      onBlur={handleBlur}
+      role="search"
+    >
       <SearchFieldCommon
         label="Buscar otro cliente"
         placeholder="Buscar otro cliente…"
@@ -63,66 +77,43 @@ function DetailSearch({ directorySearch }: DetailSearchProps) {
         onChange={setQuery}
         className={styles.detailSearch}
       />
-      <button className={styles.detailSearchButton} type="submit">
-        Buscar
-      </button>
+      {isOpen && (
+        <div className={styles.searchResults} role="listbox" aria-label="Clientes encontrados">
+          {matches.length > 0 ? matches.map(client => (
+            <button
+              key={client.id}
+              className={styles.searchResult}
+              type="button"
+              role="option"
+              aria-selected={false}
+              onMouseDown={event => event.preventDefault()}
+              onClick={() => selectClient(client.id)}
+            >
+              <span className={styles.searchResultInitials} aria-hidden="true">
+                {getInitials(client.name)}
+              </span>
+              <span className={styles.searchResultInfo}>
+                <strong>{client.name}</strong>
+                <small>{client.id} · {client.phone ?? 'Sin teléfono'}</small>
+              </span>
+              <span className={styles.searchResultMeta}>
+                <span>{client.bank ?? 'Sin sucursal'}</span>
+                <span>{client.product} · {client.promoter ?? 'Sin ejecutivo'}</span>
+              </span>
+              <ClientStatusBadge credit={client} />
+            </button>
+          )) : (
+            <p className={styles.searchEmpty}>No encontramos clientes con ese dato.</p>
+          )}
+        </div>
+      )}
     </form>
-  );
-}
-
-function ClientPager({ peers, previousName, nextName, directorySearch }: ClientPagerProps) {
-  if (peers.total === 0) return null;
-
-  return (
-    <nav className={styles.pager} aria-label="Cambiar de cliente">
-      {peers.previousId ? (
-        <Link
-          href={`/clients/${peers.previousId}${directorySearch}`}
-          className={styles.pagerButton}
-          aria-label={`Cliente anterior: ${previousName}`}
-          title={`Anterior: ${previousName}`}
-        >
-          <IconCommon name="arrowLeft" size={16} />
-          <span className={styles.pagerLabel}>Anterior</span>
-        </Link>
-      ) : (
-        <span className={styles.pagerButtonDisabled} aria-hidden="true">
-          <IconCommon name="arrowLeft" size={16} />
-          <span className={styles.pagerLabel}>Anterior</span>
-        </span>
-      )}
-      <span className={styles.pagerCount} title={`Cliente ${peers.position + 1} de ${peers.total}`}>
-        {peers.position + 1} de {peers.total}
-      </span>
-      {peers.nextId ? (
-        <Link
-          href={`/clients/${peers.nextId}${directorySearch}`}
-          className={styles.pagerButton}
-          aria-label={`Siguiente cliente: ${nextName}`}
-          title={`Siguiente: ${nextName}`}
-        >
-          <span className={styles.pagerLabel}>Siguiente</span>
-          <IconCommon name="arrow" size={16} />
-        </Link>
-      ) : (
-        <span className={styles.pagerButtonDisabled} aria-hidden="true">
-          <span className={styles.pagerLabel}>Siguiente</span>
-          <IconCommon name="arrow" size={16} />
-        </span>
-      )}
-    </nav>
   );
 }
 
 export function ClientDetailView({ clientId, directorySearch = '' }: ClientDetailViewProps) {
   const { clients, payments, today, products, holidays, role, openPaymentDialog } = useCreditApp();
   const selected = clients.find(credit => credit.id === clientId);
-
-  const directoryFilters = parseDirectoryFilters(new URLSearchParams(directorySearch));
-  const visibleClients = filterDirectoryClients(clients, directoryFilters, role.scope.type === 'all');
-  const peers = selected
-    ? getClientPeers(clients, visibleClients, selected.id)
-    : { position: -1, total: 0, previousId: null, nextId: null };
 
   const related = selected ? getClientCredits(selected, clients) : [];
   const currentCredit = pickCurrentCredit(related);
@@ -131,13 +122,6 @@ export function ClientDetailView({ clientId, directorySearch = '' }: ClientDetai
   const currentPayments = currentCredit
     ? clientPayments.filter(payment => payment.creditId === currentCredit.id)
     : [];
-
-  const clientName = (id: string | null): string => {
-    if (!id) return '';
-    const credit = clients.find(candidate => candidate.id === id);
-    if (!credit) return '';
-    return pickCurrentCredit(getClientCredits(credit, clients))?.name ?? credit.name;
-  };
 
   return (
     <div className={styles.page}>
@@ -151,15 +135,11 @@ export function ClientDetailView({ clientId, directorySearch = '' }: ClientDetai
         >
           Volver a clientes
         </ButtonLinkCommon>
-        <DetailSearch directorySearch={directorySearch} />
-        {selected && currentCredit && (
-          <ClientPager
-            peers={peers}
-            previousName={clientName(peers.previousId)}
-            nextName={clientName(peers.nextId)}
-            directorySearch={directorySearch}
-          />
-        )}
+        <DetailSearch
+          directorySearch={directorySearch}
+          clients={clients}
+          managerView={role.scope.type === 'all'}
+        />
       </div>
 
       {selected && currentCredit ? (
