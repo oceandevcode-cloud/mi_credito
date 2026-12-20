@@ -1,6 +1,5 @@
 'use client';
 
-import { ButtonLinkCommon } from '@/components/common/ButtonLinkCommon';
 import { PageHeaderCommon } from '@/components/common/PageHeaderCommon';
 import { ManagerPortfolioSummary } from '@/components/portfolio/ManagerPortfolioSummary';
 import { PortfolioHero } from '@/components/portfolio/PortfolioHero';
@@ -49,13 +48,6 @@ export function PortfolioView() {
       {!isManager && <PageHeaderCommon
         title={role.scopeLabel}
         description={`${role.scope.promoterName}, banco ${role.scope.bank}.`}
-        actions={
-          role.can.createClient ? (
-            <ButtonLinkCommon href="/clients/new" variant="primary" icon="plus">
-              Registrar cliente
-            </ButtonLinkCommon>
-          ) : undefined
-        }
       />}
       {isManager ? <ManagerPortfolioSummary summary={summary} /> : (
         <>

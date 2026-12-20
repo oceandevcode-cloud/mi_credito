@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { ButtonLinkCommon } from '@/components/common/ButtonLinkCommon';
 import { PageHeaderCommon } from '@/components/common/PageHeaderCommon';
 import { ClientsTable, type ClientFilters } from '@/components/clients/ClientsTable';
 import { getClientStatus, type ClientStatus } from '@/constants/clients/clientStatus';
@@ -49,24 +48,16 @@ export function ClientsView() {
     onProductChange: setProductFilter,
   };
 
-  const registerAction = role.can.createClient ? (
-    <ButtonLinkCommon href="/clients/new" variant="primary" icon="plus">
-      Registrar cliente
-    </ButtonLinkCommon>
-  ) : undefined;
-
   return (
     <>
       {isManager ? (
         <header className={styles.header}>
           <h1 className={styles.title}>Clientes</h1>
-          {registerAction}
         </header>
       ) : (
         <PageHeaderCommon
           title="Clientes"
           description={`${role.scope.promoterName}, banco ${role.scope.bank}.`}
-          actions={registerAction}
         />
       )}
       <ClientsTable

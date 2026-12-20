@@ -11,7 +11,6 @@ export interface RoleScope {
 }
 
 export interface RolePermissions {
-  createClient: boolean;
   activateCredits: boolean;
   createPromoter: boolean;
 }
@@ -19,7 +18,6 @@ export interface RolePermissions {
 export type SectionKey =
   | 'portfolio'
   | 'clients'
-  | 'new-client'
   | 'requests'
   | 'payments'
   | 'promoters'

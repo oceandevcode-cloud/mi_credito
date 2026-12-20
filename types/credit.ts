@@ -74,29 +74,6 @@ export interface PromoterDraft {
   postalCode: string;
 }
 
-export interface ClientRequestInput {
-  name: string;
-  phone: string;
-  birthDate: string;
-  curp: string;
-  street: string;
-  houseNumber: string;
-  postalCode: string;
-  neighborhood: string;
-  houseReferences: string;
-  reference1Name: string;
-  reference1Phone: string;
-  reference2Name: string;
-  reference2Phone: string;
-  promoter?: string;
-  bank?: string;
-  product: string;
-  principal: string | number;
-  term: string | number;
-  rate?: string | number | null;
-  startDate: string;
-}
-
 export interface PaymentInput {
   date: string;
   amount: number;

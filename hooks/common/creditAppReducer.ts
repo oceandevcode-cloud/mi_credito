@@ -8,7 +8,6 @@ export interface CreditAppStore {
 }
 
 export type CreditAppAction =
-  | { type: 'client/created'; payload: Credit }
   | { type: 'credit/activated'; payload: Credit }
   | {
       type: 'payment/registered';
@@ -32,9 +31,6 @@ export const initialCreditAppStore: CreditAppStore = {
 /** Pure reducer: due dates, balances and ids are calculated by the caller. */
 export function creditAppReducer(state: CreditAppStore, action: CreditAppAction): CreditAppStore {
   switch (action.type) {
-    case 'client/created':
-      return { ...state, clients: [...state.clients, action.payload] };
-
     case 'credit/activated':
       return {
         ...state,

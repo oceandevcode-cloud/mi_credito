@@ -2,7 +2,6 @@
 
 import { createContext } from 'react';
 import type {
-  ClientRequestInput,
   Credit,
   CreditProduct,
   Payment,
@@ -36,7 +35,6 @@ export interface CreditAppContextValue {
   notice: Notice | null;
   paymentTarget: Credit | null;
   switchRole: (nextRoleId: RoleId) => void;
-  createClientRequest: (input: ClientRequestInput) => boolean;
   createPromoter: (input: PromoterDraft) => boolean;
   activateCreditRequest: (creditId: string) => boolean;
   openPaymentDialog: (credit: Credit) => void;
