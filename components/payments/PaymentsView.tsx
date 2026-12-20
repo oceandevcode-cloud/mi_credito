@@ -16,12 +16,12 @@ export function PaymentsView() {
     <>
       <PageHeaderCommon
         title={isAllScope ? 'Movimientos' : 'Mis cobros'}
-        description="Abonos registrados durante esta sesión de demostración."
+        description="Pagos registrados en la cartera."
       />
       <PanelCommon aria-label="Movimientos de cobranza">
         <PanelHeaderCommon
           title="Pagos registrados"
-          description={`${payments.length} ${payments.length === 1 ? 'pago registrado' : 'pagos registrados'} en la sesión`}
+          description={`${payments.length} ${payments.length === 1 ? 'pago registrado' : 'pagos registrados'}`}
         />
         <TableCommon
           label="Movimientos de cobranza"

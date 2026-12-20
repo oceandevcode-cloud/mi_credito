@@ -1,5 +1,6 @@
 import type { Credit, Payment, Promoter } from '@/types/credit';
 import { SAMPLE_CREDITS } from '@/data/sampleCredits';
+import { SAMPLE_PAYMENTS } from '@/data/samplePayments';
 
 export interface CreditAppStore {
   clients: Credit[];
@@ -24,7 +25,7 @@ export type CreditAppAction =
 
 export const initialCreditAppStore: CreditAppStore = {
   clients: SAMPLE_CREDITS,
-  payments: [],
+  payments: SAMPLE_PAYMENTS,
   promoters: [],
 };
 
