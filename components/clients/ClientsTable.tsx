@@ -2,54 +2,108 @@
 
 import type { Credit } from '@/types/credit';
 import { classNames } from '@/utils/common/classNames';
-import { PanelCommon, PanelHeaderCommon } from '@/components/common/PanelCommon';
+import { PanelCommon } from '@/components/common/PanelCommon';
 import { PersonCellCommon } from '@/components/common/PersonCellCommon';
 import { SearchFieldCommon } from '@/components/common/SearchFieldCommon';
 import { TableCommon } from '@/components/common/TableCommon';
+import tableStyles from '@/components/common/TableCommon.module.css';
 import { ClientStatusBadge } from '@/components/clients/ClientStatusBadge';
+import { PortfolioSelectFilter } from '@/components/portfolio/PortfolioSelectFilter';
+import { CLIENT_STATUS_LABELS, CLIENT_STATUS_OPTIONS, type ClientStatus } from '@/constants/clients/clientStatus';
 import styles from '@/components/clients/ClientsTable.module.css';
+
+export interface ClientFilters {
+  advisors: string[];
+  branches: string[];
+  products: string[];
+  statusFilter: ClientStatus | '';
+  advisorFilter: string;
+  branchFilter: string;
+  productFilter: string;
+  onStatusChange: (value: ClientStatus | '') => void;
+  onAdvisorChange: (value: string) => void;
+  onBranchChange: (value: string) => void;
+  onProductChange: (value: string) => void;
+}
 
 interface ClientsTableProps {
   clients: Credit[];
+  totalCount: number;
   searchQuery: string;
   onSearchChange: (value: string) => void;
   managerView?: boolean;
+  filters?: ClientFilters;
 }
 
-export function ClientsTable({ clients, searchQuery, onSearchChange, managerView = false }: ClientsTableProps) {
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-  const visibleClients = clients.filter(client =>
-    [client.name, client.id, client.promoter ?? '', client.bank ?? '', client.phone ?? ''].some(value =>
-      value.toLowerCase().includes(normalizedQuery),
-    ),
-  );
-
+export function ClientsTable({
+  clients,
+  totalCount,
+  searchQuery,
+  onSearchChange,
+  managerView = false,
+  filters,
+}: ClientsTableProps) {
   return (
-    <PanelCommon aria-label="Directorio de clientes" className={managerView ? styles.managerPanel : undefined}>
-      {managerView ? <h1 className={styles.visuallyHidden}>Directorio de clientes</h1> : (
-        <PanelHeaderCommon
-          title="Directorio de clientes"
-          description={`${clients.length} ${clients.length === 1 ? 'cliente registrado' : 'clientes registrados'} en tu alcance`}
-        />
-      )}
+    <PanelCommon aria-label="Clientes" className={managerView ? styles.managerPanel : undefined}>
+      {managerView && <h1 className={styles.visuallyHidden}>Clientes</h1>}
 
       <div className={classNames(styles.toolbar, managerView && styles.managerToolbar)}>
         <SearchFieldCommon
-          label="Buscar en el directorio"
-          placeholder={managerView ? 'Cliente o folio…' : 'Nombre, folio, ejecutivo o banco…'}
+          label="Buscar cliente o folio"
+          placeholder="Cliente o folio…"
           value={searchQuery}
           onChange={onSearchChange}
           className={managerView ? styles.managerSearch : undefined}
         />
+        {managerView && filters && (
+          <>
+            <PortfolioSelectFilter
+              name="estado"
+              label="Estado"
+              value={filters.statusFilter}
+              onChange={value => filters.onStatusChange(value as ClientStatus | '')}
+            >
+              {CLIENT_STATUS_OPTIONS.map(status => (
+                <option key={status} value={status}>
+                  {CLIENT_STATUS_LABELS[status]}
+                </option>
+              ))}
+            </PortfolioSelectFilter>
+            <PortfolioSelectFilter
+              name="ejecutivo"
+              label="Ejecutivo"
+              value={filters.advisorFilter}
+              onChange={filters.onAdvisorChange}
+            >
+              {filters.advisors.map(advisor => <option key={advisor}>{advisor}</option>)}
+            </PortfolioSelectFilter>
+            <PortfolioSelectFilter
+              name="sucursal"
+              label="Sucursal"
+              value={filters.branchFilter}
+              onChange={filters.onBranchChange}
+            >
+              {filters.branches.map(branch => <option key={branch}>{branch}</option>)}
+            </PortfolioSelectFilter>
+            <PortfolioSelectFilter
+              name="producto"
+              label="Producto"
+              value={filters.productFilter}
+              onChange={filters.onProductChange}
+            >
+              {filters.products.map(product => <option key={product}>{product}</option>)}
+            </PortfolioSelectFilter>
+          </>
+        )}
       </div>
 
       <TableCommon
         label="Directorio de clientes"
         scrollable={managerView}
         className={managerView ? styles.managerTable : undefined}
-        isEmpty={visibleClients.length === 0}
-        emptyMessage="No hay clientes que coincidan con la búsqueda."
-        footer={`Mostrando ${visibleClients.length} de ${clients.length} clientes`}
+        isEmpty={clients.length === 0}
+        emptyMessage="No hay clientes que coincidan con la búsqueda o los filtros."
+        footer={`Mostrando ${clients.length} de ${totalCount} clientes`}
         header={
           <tr>
             <th scope="col">Cliente</th>
@@ -58,11 +112,11 @@ export function ClientsTable({ clients, searchQuery, onSearchChange, managerView
             <th scope="col">Ejecutivo</th>
             <th scope="col">Producto</th>
             {managerView && <th scope="col">Plazo</th>}
-            <th scope="col">Estado del crédito</th>
+            <th scope="col">Estado</th>
           </tr>
         }
       >
-        {visibleClients.map(client => (
+        {clients.map(client => (
           <tr key={client.id}>
             <td>
               <PersonCellCommon name={client.name} meta={client.id} />
@@ -71,8 +125,12 @@ export function ClientsTable({ clients, searchQuery, onSearchChange, managerView
             <td data-label={managerView ? 'Sucursal' : 'Banco'}>{client.bank ?? 'Sin banco'}</td>
             <td data-label="Ejecutivo">{client.promoter ?? 'Sin ejecutivo'}</td>
             <td data-label="Producto">{client.product}</td>
-            {managerView && <td data-label="Plazo">{client.term ?? '—'}</td>}
-            <td data-label="Estado del crédito">
+            {managerView && (
+              <td data-label="Plazo" className={tableStyles.numeric}>
+                {client.term ?? '—'}
+              </td>
+            )}
+            <td data-label="Estado">
               <ClientStatusBadge credit={client} />
             </td>
           </tr>
