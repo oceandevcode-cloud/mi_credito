@@ -71,9 +71,9 @@ function DetailSearch({ directorySearch, clients, managerView }: DetailSearchPro
       onBlur={handleBlur}
       role="search"
     >
-      <SearchFieldCommon
-        label="Buscar otro cliente"
-        placeholder="Buscar otro cliente…"
+        <SearchFieldCommon
+          label="Buscar cliente o folio"
+          placeholder="Cliente o folio…"
         value={query}
         onChange={setQuery}
         className={styles.detailSearch}
@@ -138,7 +138,7 @@ export function ClientDetailView({ clientId, directorySearch = '' }: ClientDetai
           icon="arrowLeft"
           className={styles.back}
         >
-          Volver a clientes
+          Regresar
         </ButtonLinkCommon>
         <DetailSearch
           directorySearch={directorySearch}
@@ -189,6 +189,7 @@ export function ClientDetailView({ clientId, directorySearch = '' }: ClientDetai
               onRegisterPayment={openPaymentDialog}
             />
             <div className={styles.board}>
+              <ClientProfileCard credit={currentCredit} />
               <ClientCreditHistory
                 credits={creditHistory}
                 currentId={currentCredit.id}
@@ -196,7 +197,6 @@ export function ClientDetailView({ clientId, directorySearch = '' }: ClientDetai
                 products={products}
                 holidays={holidays}
               />
-              <ClientProfileCard credit={currentCredit} />
             </div>
           </div>
         </>
