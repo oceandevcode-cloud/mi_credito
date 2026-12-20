@@ -10,8 +10,8 @@ export const ROLES: Record<RoleId, Role> = {
     name: 'Gerente',
     scopeLabel: 'Toda la cartera',
     scope: { type: 'all' },
-    sections: ['portfolio', 'clients', 'requests', 'payments', 'promoters', 'products', 'banks'],
-    can: { createClient: false, activateCredits: true, createPromoter: true },
+    sections: ['portfolio', 'clients', 'new-client', 'requests', 'payments', 'promoters', 'products', 'banks'],
+    can: { createClient: true, activateCredits: true, createPromoter: true },
   },
   promoter: {
     name: 'Ejecutivo',

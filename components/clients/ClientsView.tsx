@@ -7,6 +7,7 @@ import { ClientsTable, type ClientFilters } from '@/components/clients/ClientsTa
 import { getClientStatus, type ClientStatus } from '@/constants/clients/clientStatus';
 import { useClientSearch } from '@/hooks/clients/useClientSearch';
 import { useCreditApp } from '@/hooks/common/useCreditApp';
+import styles from '@/components/clients/ClientsView.module.css';
 
 function uniqueSorted(values: Array<string | null | undefined>): string[] {
   return Array.from(new Set(values.filter((value): value is string => Boolean(value))))
@@ -48,19 +49,24 @@ export function ClientsView() {
     onProductChange: setProductFilter,
   };
 
+  const registerAction = role.can.createClient ? (
+    <ButtonLinkCommon href="/clients/new" variant="primary" icon="plus">
+      Registrar cliente
+    </ButtonLinkCommon>
+  ) : undefined;
+
   return (
     <>
-      {!isManager && (
+      {isManager ? (
+        <header className={styles.header}>
+          <h1 className={styles.title}>Clientes</h1>
+          {registerAction}
+        </header>
+      ) : (
         <PageHeaderCommon
           title="Clientes"
           description={`${role.scope.promoterName}, banco ${role.scope.bank}.`}
-          actions={
-            role.can.createClient ? (
-              <ButtonLinkCommon href="/clients/new" variant="primary" icon="plus">
-                Capturar cliente
-              </ButtonLinkCommon>
-            ) : undefined
-          }
+          actions={registerAction}
         />
       )}
       <ClientsTable

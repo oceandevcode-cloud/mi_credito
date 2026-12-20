@@ -13,12 +13,64 @@
   overflow: hidden;
 }
 
-.visuallyHidden {
+.clientsTable tbody tr {
+  position: relative;
+}
+
+.clientsTable tbody tr:focus-within {
+  background: var(--color-surface-muted);
+}
+
+.clientsTable tbody tr:has(.rowButton:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.rowButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.rowButton:focus-visible {
+  outline: none;
+}
+
+/* Extend the native button's pointer target across the row. */
+.rowButton::after {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  inset: 0;
+  content: '';
+}
+
+.initials {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-leaf-soft);
+  color: var(--color-leaf-strong);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+
+.clientInfo {
+  min-width: 0;
+}
+
+.clientInfo small {
+  font-size: 12px;
 }
 
 .managerToolbar {

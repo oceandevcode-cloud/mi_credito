@@ -1,12 +1,14 @@
 'use client';
 
+import { useState } from 'react';
 import type { Credit } from '@/types/credit';
 import { classNames } from '@/utils/common/classNames';
+import { getInitials } from '@/utils/common/getInitials';
 import { PanelCommon } from '@/components/common/PanelCommon';
-import { PersonCellCommon } from '@/components/common/PersonCellCommon';
 import { SearchFieldCommon } from '@/components/common/SearchFieldCommon';
 import { TableCommon } from '@/components/common/TableCommon';
 import tableStyles from '@/components/common/TableCommon.module.css';
+import { ClientDetailDialog } from '@/components/clients/ClientDetailDialog';
 import { ClientStatusBadge } from '@/components/clients/ClientStatusBadge';
 import { PortfolioSelectFilter } from '@/components/portfolio/PortfolioSelectFilter';
 import { CLIENT_STATUS_LABELS, CLIENT_STATUS_OPTIONS, type ClientStatus } from '@/constants/clients/clientStatus';
@@ -43,10 +45,11 @@ export function ClientsTable({
   managerView = false,
   filters,
 }: ClientsTableProps) {
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const detailClient = clients.find(client => client.id === detailId);
+
   return (
     <PanelCommon aria-label="Clientes" className={managerView ? styles.managerPanel : undefined}>
-      {managerView && <h1 className={styles.visuallyHidden}>Clientes</h1>}
-
       <div className={classNames(styles.toolbar, managerView && styles.managerToolbar)}>
         <SearchFieldCommon
           label="Buscar cliente o folio"
@@ -98,9 +101,9 @@ export function ClientsTable({
       </div>
 
       <TableCommon
-        label="Directorio de clientes"
+        label="Clientes"
         scrollable={managerView}
-        className={managerView ? styles.managerTable : undefined}
+        className={classNames(styles.clientsTable, managerView && styles.managerTable)}
         isEmpty={clients.length === 0}
         emptyMessage="No hay clientes que coincidan con la búsqueda o los filtros."
         footer={`Mostrando ${clients.length} de ${totalCount} clientes`}
@@ -119,7 +122,19 @@ export function ClientsTable({
         {clients.map(client => (
           <tr key={client.id}>
             <td>
-              <PersonCellCommon name={client.name} meta={client.id} />
+              <button
+                type="button"
+                className={styles.rowButton}
+                aria-haspopup="dialog"
+                title="Ver datos del cliente"
+                onClick={() => setDetailId(client.id)}
+              >
+                <span className={styles.initials} aria-hidden="true">{getInitials(client.name)}</span>
+                <span className={styles.clientInfo}>
+                  <span className={tableStyles.cellMain}>{client.name}</span>
+                  <small className={tableStyles.cellMuted}>{client.id}</small>
+                </span>
+              </button>
             </td>
             <td data-label="Teléfono">{client.phone ?? 'Sin registro'}</td>
             <td data-label={managerView ? 'Sucursal' : 'Banco'}>{client.bank ?? 'Sin banco'}</td>
@@ -136,6 +151,7 @@ export function ClientsTable({
           </tr>
         ))}
       </TableCommon>
+      <ClientDetailDialog client={detailClient} onClose={() => setDetailId(null)} />
     </PanelCommon>
   );
 }

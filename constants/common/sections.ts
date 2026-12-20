@@ -5,6 +5,8 @@ interface SectionConfig {
   path: string;
   icon: IconName;
   label: (role: Role) => string;
+  /** Allowed route that is reached from its parent section instead of the nav. */
+  hidden?: boolean;
 }
 
 const SECTION_CONFIG: Record<SectionKey, SectionConfig> = {
@@ -21,7 +23,8 @@ const SECTION_CONFIG: Record<SectionKey, SectionConfig> = {
   'new-client': {
     path: '/clients/new',
     icon: 'newClient',
-    label: () => 'Capturar cliente',
+    label: () => 'Registrar cliente',
+    hidden: true,
   },
   requests: {
     path: '/requests',
@@ -51,15 +54,17 @@ const SECTION_CONFIG: Record<SectionKey, SectionConfig> = {
 };
 
 export function getVisibleSections(role: Role): NavigationItem[] {
-  return role.sections.map(key => {
-    const config = SECTION_CONFIG[key];
-    return {
-      key,
-      path: config.path,
-      icon: config.icon,
-      label: config.label(role),
-    };
-  });
+  return role.sections
+    .filter(key => !SECTION_CONFIG[key].hidden)
+    .map(key => {
+      const config = SECTION_CONFIG[key];
+      return {
+        key,
+        path: config.path,
+        icon: config.icon,
+        label: config.label(role),
+      };
+    });
 }
 
 /** Returns the section that owns a pathname (longest path wins). */

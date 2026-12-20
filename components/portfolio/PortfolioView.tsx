@@ -52,7 +52,7 @@ export function PortfolioView() {
         actions={
           role.can.createClient ? (
             <ButtonLinkCommon href="/clients/new" variant="primary" icon="plus">
-              Capturar cliente
+              Registrar cliente
             </ButtonLinkCommon>
           ) : undefined
         }

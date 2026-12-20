@@ -7,7 +7,7 @@ export function NewClientView() {
   return (
     <>
       <PageHeaderCommon
-        title="Capturar cliente"
+        title="Registrar cliente"
         description="Registra al cliente y su crédito inicial. El gerente revisará la solicitud para activarla."
       />
       <NewClientForm />

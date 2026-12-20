@@ -87,6 +87,54 @@ export function CreditAppProvider({ children }: CreditAppProviderProps) {
       return false;
     }
 
+    if (!input.birthDate || input.birthDate > DEMO_TODAY) {
+      showError('Selecciona una fecha de nacimiento válida.');
+      return false;
+    }
+
+    const curp = normalizeCurp(input.curp);
+    if (!isValidCurp(curp)) {
+      showError('Ingresa una CURP válida de 18 caracteres.');
+      return false;
+    }
+
+    const street = input.street.trim();
+    const houseNumber = input.houseNumber.trim();
+    const neighborhood = input.neighborhood.trim();
+    if (!street || !houseNumber || !neighborhood) {
+      showError('Completa la calle, el número de casa y la colonia.');
+      return false;
+    }
+
+    const postalCode = input.postalCode.trim();
+    if (!isValidPostalCode(postalCode)) {
+      showError('Ingresa un código postal de 5 dígitos.');
+      return false;
+    }
+
+    const houseReferences = input.houseReferences.trim();
+    if (!houseReferences) {
+      showError('Escribe las referencias de la casa.');
+      return false;
+    }
+
+    const reference1Name = input.reference1Name.trim();
+    const reference2Name = input.reference2Name.trim();
+    const reference1Phone = input.reference1Phone.trim();
+    const reference2Phone = input.reference2Phone.trim();
+    if (!reference1Name || !reference2Name || !isValidPhone(reference1Phone) || !isValidPhone(reference2Phone)) {
+      showError('Completa las dos referencias personales con nombre y teléfono de 10 dígitos.');
+      return false;
+    }
+
+    const promoter =
+      role.scope.type === 'all' ? String(input.promoter ?? '').trim() : (role.scope.promoterName ?? null);
+    const bank = role.scope.type === 'all' ? String(input.bank ?? '').trim() : (role.scope.bank ?? null);
+    if (role.scope.type === 'all' && (!promoter || !bank)) {
+      showError('Selecciona el ejecutivo y la sucursal.');
+      return false;
+    }
+
     const productPlan = DEMO_CATALOG.products.find(product => product.name === input.product);
     if (!productPlan) {
       showError('Selecciona un producto válido.');
@@ -130,8 +178,19 @@ export function CreditAppProvider({ children }: CreditAppProviderProps) {
         id,
         name,
         phone,
-        promoter: role.scope.promoterName ?? null,
-        bank: role.scope.bank ?? null,
+        birthDate: input.birthDate,
+        curp,
+        street,
+        houseNumber,
+        postalCode,
+        neighborhood,
+        houseReferences,
+        references: [
+          { name: reference1Name, phone: reference1Phone },
+          { name: reference2Name, phone: reference2Phone },
+        ],
+        promoter,
+        bank,
         product: productPlan.name,
         principal,
         installment,
