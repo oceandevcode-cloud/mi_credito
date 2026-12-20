@@ -1,16 +1,19 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent } from 'react';
 import { ButtonLinkCommon } from '@/components/common/ButtonLinkCommon';
 import { IconCommon } from '@/components/common/IconCommon';
+import { SearchFieldCommon } from '@/components/common/SearchFieldCommon';
 import { ClientCreditHistory } from '@/components/clients/ClientCreditHistory';
-import { ClientPaymentHistory } from '@/components/clients/ClientPaymentHistory';
 import { ClientProfileCard } from '@/components/clients/ClientProfileCard';
 import { ClientStatusBadge } from '@/components/clients/ClientStatusBadge';
 import { CurrentCreditPanel } from '@/components/clients/CurrentCreditPanel';
 import { useCreditApp } from '@/hooks/common/useCreditApp';
 import {
   filterDirectoryClients,
+  buildDirectorySearch,
   getClientPeers,
   parseDirectoryFilters,
   type ClientPeers,
@@ -35,6 +38,36 @@ interface ClientPagerProps {
   previousName: string;
   nextName: string;
   directorySearch: string;
+}
+
+interface DetailSearchProps {
+  directorySearch: string;
+}
+
+function DetailSearch({ directorySearch }: DetailSearchProps) {
+  const router = useRouter();
+  const filters = parseDirectoryFilters(new URLSearchParams(directorySearch));
+  const [query, setQuery] = useState(filters.query);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    router.push(buildDirectorySearch({ ...filters, query }) || '/clients');
+  }
+
+  return (
+    <form className={styles.detailSearchForm} onSubmit={handleSubmit} role="search">
+      <SearchFieldCommon
+        label="Buscar otro cliente"
+        placeholder="Buscar otro cliente…"
+        value={query}
+        onChange={setQuery}
+        className={styles.detailSearch}
+      />
+      <button className={styles.detailSearchButton} type="submit">
+        Buscar
+      </button>
+    </form>
+  );
 }
 
 function ClientPager({ peers, previousName, nextName, directorySearch }: ClientPagerProps) {
@@ -95,6 +128,9 @@ export function ClientDetailView({ clientId, directorySearch = '' }: ClientDetai
   const currentCredit = pickCurrentCredit(related);
   const creditHistory = currentCredit ? sortClientCredits(related, currentCredit.id) : [];
   const clientPayments = getPaymentsForCredits(creditHistory, payments);
+  const currentPayments = currentCredit
+    ? clientPayments.filter(payment => payment.creditId === currentCredit.id)
+    : [];
 
   const clientName = (id: string | null): string => {
     if (!id) return '';
@@ -115,6 +151,7 @@ export function ClientDetailView({ clientId, directorySearch = '' }: ClientDetai
         >
           Volver a clientes
         </ButtonLinkCommon>
+        <DetailSearch directorySearch={directorySearch} />
         {selected && currentCredit && (
           <ClientPager
             peers={peers}
@@ -160,13 +197,13 @@ export function ClientDetailView({ clientId, directorySearch = '' }: ClientDetai
           <div className={styles.content}>
             <CurrentCreditPanel
               credit={currentCredit}
+              payments={currentPayments}
               today={today}
               products={products}
               holidays={holidays}
               onRegisterPayment={openPaymentDialog}
             />
             <div className={styles.board}>
-              <ClientPaymentHistory payments={clientPayments} creditCount={creditHistory.length} />
               <ClientCreditHistory
                 credits={creditHistory}
                 currentId={currentCredit.id}

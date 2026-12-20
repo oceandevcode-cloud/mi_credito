@@ -3,7 +3,7 @@
 import type { CSSProperties } from 'react';
 import { ButtonCommon } from '@/components/common/ButtonCommon';
 import { CreditStatusBadge } from '@/components/credits/CreditStatusBadge';
-import type { Credit, CreditProduct, CreditStatus } from '@/types/credit';
+import type { Credit, CreditProduct, CreditStatus, Payment } from '@/types/credit';
 import { classNames } from '@/utils/common/classNames';
 import { formatCurrency } from '@/utils/common/formatCurrency';
 import { formatMediumDate } from '@/utils/common/formatDate';
@@ -19,6 +19,7 @@ import styles from '@/components/clients/ClientDetail.module.css';
 
 interface CurrentCreditPanelProps {
   credit: Credit;
+  payments: Payment[];
   today: string;
   products: CreditProduct[];
   holidays: string[];
@@ -64,6 +65,7 @@ function getDueCopy(
 
 export function CurrentCreditPanel({
   credit,
+  payments,
   today,
   products,
   holidays,
@@ -81,13 +83,14 @@ export function CurrentCreditPanel({
   const canPay = credit.balance > 0 && !credit.pending;
   const installmentNumber = credit.paymentNumber ?? progress.next ?? progress.total;
   const columns = getCartillaColumns(progress.total);
+  const paidPayments = [...payments].reverse().slice(0, progress.paid);
 
   const cells = Array.from({ length: progress.total }, (_, index) => {
     const number = index + 1;
     let state: InstallmentState = 'future';
     if (number <= progress.paid) state = 'paid';
     else if (canPay && progress.next === number) state = status === 'overdue' ? 'overdue' : 'next';
-    return { number, state };
+    return { number, state, payment: paidPayments[number - 1] };
   });
 
   const nextLabel = status === 'overdue' ? 'Pago vencido' : 'Próximo pago';
@@ -228,7 +231,10 @@ export function CurrentCreditPanel({
                   <li
                     key={cell.number}
                     className={classNames(styles.installment, INSTALLMENT_CLASS[cell.state])}
-                  />
+                    title={cell.payment ? `${formatCurrency(cell.payment.amount)} · ${cell.payment.date}` : `Pago ${cell.number}`}
+                  >
+                    {cell.number}
+                  </li>
                 ))}
               </ol>
               <ul className={styles.legend}>
