@@ -21,30 +21,30 @@
   background: var(--color-surface-muted);
 }
 
-.clientsTable tbody tr:has(.rowButton:focus-visible) {
+.clientsTable tbody tr:has(.rowLink:focus-visible) {
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
 
-.rowButton {
+.rowLink {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   max-width: 100%;
   padding: 0;
-  border: 0;
-  background: transparent;
+  color: inherit;
   text-align: start;
+  text-decoration: none;
   overflow-wrap: anywhere;
   cursor: pointer;
 }
 
-.rowButton:focus-visible {
+.rowLink:focus-visible {
   outline: none;
 }
 
-/* Extend the native button's pointer target across the row. */
-.rowButton::after {
+/* Extend the native link's pointer target across the row. */
+.rowLink::after {
   position: absolute;
   inset: 0;
   content: '';

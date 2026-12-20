@@ -56,7 +56,7 @@ app/                          # Next.js routes (URL segments only)
     layout.tsx                # app shell (sidebar + topbar)
     page.tsx                  # portfolio
     clients/page.tsx          # client directory
-    clients/new/page.tsx      # capture a client + credit request
+    clients/[id]/page.tsx     # client detail: current credit, payments and credit history
     requests/page.tsx         # pending credit requests / activation
     payments/page.tsx         # registered payments
     promoters/page.tsx
@@ -171,7 +171,7 @@ tests/                        # unit tests
 - **Requests:** pending requests have no due date; activation sets the first due date from `max(startDate, today)`.
 - **Payments:** pending amount for the next payment is `min(remainingInstallment ?? installment, balance)`; a payment never exceeds the balance.
 - **Validators:** CURP `^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$`, phone 10 digits, postal code 5 digits — validate on the server and mirror in DB constraints.
-- **Roles:** `manager` → all scope, activates credits, manages promoters; `promoter` → own scope, creates clients, cannot activate credits. Scopes are enforced in the database (RLS), not only in the UI.
+- **Roles:** `manager` → all scope, activates credits, manages promoters; `promoter` → own scope, cannot activate credits. Scopes are enforced in the database (RLS), not only in the UI.
 
 ## 9. Installed skills
 
