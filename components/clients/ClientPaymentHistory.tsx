@@ -1,6 +1,6 @@
 'use client';
 
-import { PanelBodyCommon, PanelCommon, PanelHeaderCommon } from '@/components/common/PanelCommon';
+import { PanelCommon } from '@/components/common/PanelCommon';
 import type { Payment } from '@/types/credit';
 import { summarizePayments } from '@/utils/clients/clientDetail';
 import { formatCurrency } from '@/utils/common/formatCurrency';
@@ -31,13 +31,16 @@ export function ClientPaymentHistory({ payments, creditCount }: ClientPaymentHis
 
   return (
     <PanelCommon aria-label="Pagos realizados" className={styles.panel}>
-      <PanelHeaderCommon title="Pagos realizados" description={description} />
-      <PanelBodyCommon>
+      <header className={styles.panelHead}>
+        <h2 className={styles.panelTitle}>Pagos realizados</h2>
+        <p className={styles.panelSub}>{description}</p>
+      </header>
+      <div className={styles.panelBody}>
         {payments.length === 0 ? (
           <div className={styles.emptyState}>
             <p className={styles.emptyTitle}>Sin pagos registrados</p>
             <p className={styles.emptyText}>
-              Cuando se registre un pago del crédito actual aparecerá aquí con su fecha, importe y método.
+              Cuando registres un pago del crédito actual aparecerá aquí con su fecha, importe y método.
             </p>
           </div>
         ) : (
@@ -64,7 +67,7 @@ export function ClientPaymentHistory({ payments, creditCount }: ClientPaymentHis
             ))}
           </ol>
         )}
-      </PanelBodyCommon>
+      </div>
     </PanelCommon>
   );
 }

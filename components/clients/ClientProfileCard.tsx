@@ -1,5 +1,6 @@
-import { PanelBodyCommon, PanelCommon, PanelHeaderCommon } from '@/components/common/PanelCommon';
+import { PanelCommon } from '@/components/common/PanelCommon';
 import type { ClientReference, Credit } from '@/types/credit';
+import { classNames } from '@/utils/common/classNames';
 import { formatLongDate } from '@/utils/common/formatDate';
 import { formatPhone } from '@/utils/common/formatPhone';
 import styles from '@/components/clients/ClientDetail.module.css';
@@ -28,76 +29,61 @@ function ReferenceList({ references }: { references: ClientReference[] | undefin
 export function ClientProfileCard({ credit }: { credit: Credit }) {
   return (
     <PanelCommon aria-label="Datos del cliente" className={styles.panel}>
-      <PanelHeaderCommon title="Datos del cliente" description="Información capturada en su solicitud." />
-      <PanelBodyCommon>
+      <header className={styles.panelHead}>
+        <h2 className={styles.panelTitle}>Datos del cliente</h2>
+        <p className={styles.panelSub}>Información capturada en su solicitud.</p>
+      </header>
+      <div className={styles.panelBody}>
         <div className={styles.profileGrid}>
           <div className={styles.profileGroup}>
             <h3 className={styles.groupTitle}>Contacto</h3>
             <dl className={styles.dataList}>
-              <div>
-                <dt>Teléfono</dt>
-                <dd>
-                  {credit.phone ? (
-                    <a className={styles.phoneLink} href={`tel:${credit.phone}`}>
-                      {formatPhone(credit.phone)}
-                    </a>
-                  ) : 'Sin registro'}
-                </dd>
-              </div>
-              <div>
-                <dt>Fecha de nacimiento</dt>
-                <dd>
-                  {credit.birthDate ? (
-                    <time dateTime={credit.birthDate}>{formatLongDate(credit.birthDate)}</time>
-                  ) : 'Sin registro'}
-                </dd>
-              </div>
-              <div>
-                <dt>CURP</dt>
-                <dd className={styles.curp}>{displayValue(credit.curp)}</dd>
-              </div>
+              <dt>Teléfono</dt>
+              <dd>
+                {credit.phone ? (
+                  <a className={styles.phoneLink} href={`tel:${credit.phone}`}>
+                    {formatPhone(credit.phone)}
+                  </a>
+                ) : 'Sin registro'}
+              </dd>
+              <dt>Fecha de nacimiento</dt>
+              <dd>
+                {credit.birthDate ? (
+                  <time dateTime={credit.birthDate}>{formatLongDate(credit.birthDate)}</time>
+                ) : 'Sin registro'}
+              </dd>
+              <dt>CURP</dt>
+              <dd className={styles.curp}>{displayValue(credit.curp)}</dd>
             </dl>
           </div>
 
           <div className={styles.profileGroup}>
             <h3 className={styles.groupTitle}>Domicilio</h3>
             <dl className={styles.dataList}>
-              <div>
-                <dt>Calle</dt>
-                <dd>{displayValue(credit.street)}</dd>
-              </div>
-              <div>
-                <dt>Número de casa</dt>
-                <dd>{displayValue(credit.houseNumber)}</dd>
-              </div>
-              <div>
-                <dt>Colonia</dt>
-                <dd>{displayValue(credit.neighborhood)}</dd>
-              </div>
-              <div>
-                <dt>Código postal</dt>
-                <dd>{displayValue(credit.postalCode)}</dd>
-              </div>
+              <dt>Calle</dt>
+              <dd>{displayValue(credit.street)}</dd>
+              <dt>Número de casa</dt>
+              <dd>{displayValue(credit.houseNumber)}</dd>
+              <dt>Colonia</dt>
+              <dd>{displayValue(credit.neighborhood)}</dd>
+              <dt>Código postal</dt>
+              <dd>{displayValue(credit.postalCode)}</dd>
             </dl>
           </div>
 
           <div className={styles.profileGroup}>
             <h3 className={styles.groupTitle}>Referencias</h3>
-            <dl className={styles.dataList}>
-              <div>
-                <dt>Referencias de la casa</dt>
-                <dd>{displayValue(credit.houseReferences)}</dd>
-              </div>
-              <div>
-                <dt>Referencias personales</dt>
-                <dd>
-                  <ReferenceList references={credit.references} />
-                </dd>
-              </div>
+            <dl className={classNames(styles.dataList, styles.dataListStacked)}>
+              <dt>Referencias de la casa</dt>
+              <dd>{displayValue(credit.houseReferences)}</dd>
+              <dt>Referencias personales</dt>
+              <dd>
+                <ReferenceList references={credit.references} />
+              </dd>
             </dl>
           </div>
         </div>
-      </PanelBodyCommon>
+      </div>
     </PanelCommon>
   );
 }

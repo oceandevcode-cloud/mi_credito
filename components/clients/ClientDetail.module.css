@@ -1,21 +1,79 @@
 .page {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-3);
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Top bar: back link + client pager */
+.topBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
   min-width: 0;
 }
 
 .back {
-  align-self: flex-start;
-  margin-inline-start: calc(var(--space-3) * -1);
+  margin-inline-start: -12px;
+}
+
+.pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline-end: -6px;
+}
+
+.pagerButton,
+.pagerButtonDisabled {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.pagerButton:hover {
+  border-color: var(--color-line-strong);
+  background: var(--color-surface-muted);
+}
+
+.pagerButtonDisabled {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-line-strong);
+  cursor: default;
+}
+
+.pagerCount {
+  min-width: 52px;
+  padding: 0 4px;
+  color: var(--color-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .missing {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-6);
+  padding: var(--space-5);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -24,8 +82,9 @@
 
 .missingTitle {
   margin: 0;
+  color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: clamp(22px, 3vw, 28px);
+  font-size: clamp(21px, 3vw, 26px);
   font-weight: 750;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -34,14 +93,14 @@
 .missingText {
   max-width: 62ch;
   color: var(--color-muted);
-  font-size: 14.5px;
+  font-size: 14px;
 }
 
 /* Client identity */
 .profile {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
   min-width: 0;
 }
 
@@ -49,13 +108,13 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   background: var(--color-forest);
   color: var(--color-maize);
   font-family: var(--font-display);
-  font-size: 23px;
+  font-size: 17px;
   font-weight: 750;
   letter-spacing: 0.02em;
 }
@@ -64,7 +123,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 6px;
+  gap: 1px;
   min-width: 0;
 }
 
@@ -72,7 +131,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px var(--space-3);
+  gap: 4px 10px;
   min-width: 0;
 }
 
@@ -80,7 +139,7 @@
   margin: 0;
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: clamp(26px, 3vw, 34px);
+  font-size: clamp(23px, 2.4vw, 29px);
   font-weight: 750;
   letter-spacing: -0.02em;
   line-height: 1.08;
@@ -90,27 +149,27 @@
 .profileMeta {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px var(--space-5);
+  gap: 1px 16px;
   margin: 0;
 }
 
 .profileMeta > div {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 
 .profileMeta dt {
   color: var(--color-muted);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 550;
 }
 
 .profileMeta dd {
   margin: 0;
   color: var(--color-ink);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 650;
   overflow-wrap: anywhere;
 }
@@ -118,20 +177,49 @@
 .content {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   min-width: 0;
 }
 
-.columns {
+.board {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: var(--space-4);
+  gap: var(--space-3);
   min-width: 0;
 }
 
 .panel {
   min-width: 0;
+}
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1px 10px;
+  padding: 10px 16px 4px;
+}
+
+.panelTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.panelSub {
+  color: var(--color-muted);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.panelBody {
+  padding: 4px 16px 12px;
 }
 
 /* Current credit */
@@ -148,38 +236,45 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-6) var(--space-3);
+  gap: 4px 8px;
+  padding: 9px 16px 8px;
+}
+
+.creditHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 10px;
+  min-width: 0;
 }
 
 .creditTitle {
   margin: 0;
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 21px;
+  font-size: 17.5px;
   font-weight: 750;
   letter-spacing: -0.015em;
   line-height: 1.15;
 }
 
 .creditSub {
-  margin-top: 2px;
   color: var(--color-muted);
-  font-size: 13.5px;
+  font-size: 12.5px;
 }
 
 .creditBody {
   display: grid;
-  grid-template-columns: minmax(230px, 290px) minmax(0, 1fr);
+  grid-template-columns: minmax(210px, 248px) minmax(0, 1fr);
   border-top: 1px solid var(--color-line);
 }
 
 .balanceBlock {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 6px;
   min-width: 0;
-  padding: var(--space-5) var(--space-6);
+  padding: 12px 16px 14px;
   background: var(--color-forest);
   color: #ffffff;
 }
@@ -187,16 +282,16 @@
 .balanceLabel {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: #c9ddd3;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 650;
 }
 
 .balanceDot {
   flex: 0 0 auto;
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--color-maize);
 }
@@ -204,7 +299,7 @@
 .balanceAmount {
   color: #ffffff;
   font-family: var(--font-display);
-  font-size: clamp(32px, 3.4vw, 44px);
+  font-size: clamp(28px, 2.6vw, 36px);
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
@@ -216,10 +311,9 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 2px 12px;
-  margin-top: auto;
+  gap: 1px 10px;
   color: #c9ddd3;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .balanceShare {
@@ -228,7 +322,7 @@
 }
 
 .balanceTrack {
-  height: 6px;
+  height: 5px;
   overflow: hidden;
   border-radius: var(--radius-pill);
   background: rgb(255 255 255 / 16%);
@@ -241,18 +335,45 @@
   background: var(--color-maize);
 }
 
+.balanceAction {
+  margin-top: 4px;
+}
+
+.balanceBlock .payButton {
+  width: 100%;
+  min-height: 40px;
+  border-color: var(--color-maize);
+  background: var(--color-maize);
+  color: var(--color-forest);
+}
+
+.balanceBlock .payButton:hover {
+  border-color: #e2a035;
+  background: #e8a83b;
+}
+
+.balanceBlock .payButton:focus-visible {
+  outline-color: #ffffff;
+}
+
+.balanceNote {
+  color: #c9ddd3;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
 .creditDetail {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 10px;
   min-width: 0;
-  padding: var(--space-5) var(--space-6);
+  padding: 11px 16px 13px;
 }
 
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4) var(--space-5);
+  gap: 9px 16px;
   margin: 0;
 }
 
@@ -262,7 +383,7 @@
 
 .metric dt {
   color: var(--color-muted);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.3;
 }
@@ -273,10 +394,10 @@
 
 .metricValue {
   display: block;
-  margin-top: 2px;
+  margin-top: 1px;
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
@@ -286,9 +407,9 @@
 
 .metricNote {
   display: block;
-  margin-top: 2px;
+  margin-top: 1px;
   color: var(--color-muted);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.35;
 }
 
@@ -305,8 +426,8 @@
 .cartillaBlock {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding-top: var(--space-3);
+  gap: 6px;
+  padding-top: 9px;
   border-top: 1px dashed var(--color-line-strong);
 }
 
@@ -315,35 +436,35 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 2px 12px;
+  gap: 1px 10px;
 }
 
 .cartillaTitle {
   margin: 0;
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
 }
 
 .cartillaCount {
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
 
 .cartillaCount strong {
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 750;
 }
 
 .cartilla {
   display: grid;
   grid-template-columns: repeat(var(--cartilla-columns, 10), minmax(0, 1fr));
-  gap: clamp(4px, 0.8vw, 6px);
-  width: min(100%, calc(var(--cartilla-columns, 10) * 34px + (var(--cartilla-columns, 10) - 1) * 6px));
+  gap: 4px;
+  width: min(100%, calc(var(--cartilla-columns, 10) * 26px + (var(--cartilla-columns, 10) - 1) * 4px));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -354,7 +475,7 @@
   aspect-ratio: 1;
   min-width: 0;
   border: 1.5px solid var(--color-line-strong);
-  border-radius: 7px;
+  border-radius: 6px;
   background: var(--color-surface);
 }
 
@@ -367,10 +488,10 @@
   position: absolute;
   top: 46%;
   left: 50%;
-  width: 34%;
-  height: 20%;
-  border-bottom: 1.6px solid #ffffff;
-  border-left: 1.6px solid #ffffff;
+  width: 36%;
+  height: 21%;
+  border-bottom: 1.5px solid #ffffff;
+  border-left: 1.5px solid #ffffff;
   transform: translate(-50%, -50%) rotate(-45deg);
   content: '';
 }
@@ -392,24 +513,24 @@
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  gap: 2px 12px;
   margin: 0;
   padding: 0;
   list-style: none;
   color: var(--color-muted);
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .legend li {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .swatch {
   flex: 0 0 auto;
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border: 1.5px solid transparent;
   border-radius: 3px;
 }
@@ -431,24 +552,11 @@
   background: var(--color-surface);
 }
 
-.creditActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.creditNote {
-  color: var(--color-leaf-strong);
-  font-size: 14px;
-  font-weight: 650;
-}
-
 /* Payment history */
 .paymentList {
   display: flex;
   flex-direction: column;
-  max-height: 408px;
+  max-height: 236px;
   margin: 0;
   padding: 0 4px 0 0;
   overflow-y: auto;
@@ -465,8 +573,8 @@
 .paymentRow {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) 2px;
+  gap: 10px;
+  padding: 6px 2px;
   border-bottom: 1px solid var(--color-line);
 }
 
@@ -480,10 +588,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
+  width: 38px;
+  height: 38px;
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
+  border-radius: 9px;
   background: var(--color-surface-muted);
   line-height: 1;
 }
@@ -491,15 +599,15 @@
 .paymentDay {
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
 }
 
 .paymentMonth {
-  margin-top: 3px;
+  margin-top: 2px;
   color: var(--color-muted);
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 650;
 }
 
@@ -507,14 +615,14 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
 }
 
 .paymentAmount {
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
@@ -524,24 +632,24 @@
 .paymentMeta {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 10px;
+  gap: 1px 8px;
   color: var(--color-muted);
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .paymentCredit {
   flex: 0 0 auto;
-  padding: 3px 8px;
+  padding: 2px 7px;
   border-radius: var(--radius-pill);
   background: var(--color-surface-muted);
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 
 .emptyState {
-  padding: var(--space-5) var(--space-4);
+  padding: 14px 12px;
   border: 1px dashed var(--color-line-strong);
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--color-surface-muted) 55%, var(--color-surface));
@@ -551,22 +659,22 @@
 .emptyTitle {
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
 }
 
 .emptyText {
   max-width: 44ch;
-  margin: 4px auto 0;
+  margin: 2px auto 0;
   color: var(--color-muted);
-  font-size: 13.5px;
+  font-size: 12.5px;
 }
 
 /* Credit history */
 .creditList {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -575,8 +683,8 @@
 .creditItem {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: var(--space-3) var(--space-4);
+  gap: 4px;
+  padding: 9px 12px;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -591,7 +699,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px var(--space-2);
+  gap: 4px 8px;
 }
 
 .creditItemHead > :last-child {
@@ -601,64 +709,61 @@
 .creditFolio {
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
 }
 
 .currentTag {
-  padding: 2px 8px;
+  padding: 1px 7px;
   border-radius: var(--radius-pill);
   background: var(--color-forest);
   color: #ffffff;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 650;
   line-height: 1.4;
 }
 
 .creditPlan {
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
 .creditFacts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2) var(--space-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr)) max-content;
+  align-items: end;
+  gap: 4px 10px;
   margin: 0;
-  padding-top: var(--space-2);
+  padding-top: 6px;
   border-top: 1px solid var(--color-line);
 }
 
 .creditFacts dt {
   color: var(--color-muted);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
+  line-height: 1.3;
 }
 
 .creditFacts dd {
   margin: 1px 0 0;
   color: var(--color-ink);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .creditBalanceFact {
-  display: flex;
-  grid-column: 1 / -1;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding-top: var(--space-2);
-  border-top: 1px dashed var(--color-line);
+  text-align: right;
 }
 
 .creditBalanceFact dd {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 16.5px;
   font-weight: 750;
+  letter-spacing: -0.01em;
 }
 
 /* Client profile */
@@ -678,39 +783,48 @@
 }
 
 .groupTitle {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 5px;
   color: var(--color-leaf-strong);
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.01em;
 }
 
 .dataList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 10px;
+  row-gap: 5px;
   margin: 0;
-}
-
-.dataList > div {
-  min-width: 0;
 }
 
 .dataList dt {
   color: var(--color-muted);
   font-size: 12px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 .dataList dd {
-  margin: 2px 0 0;
+  margin: 0;
   color: var(--color-ink);
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
+}
+
+.dataListStacked {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dataListStacked dt:not(:first-child) {
+  margin-top: 6px;
 }
 
 .curp {
@@ -737,7 +851,7 @@
 .referenceList {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -748,11 +862,11 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 2px 10px;
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
+  gap: 2px 8px;
+  padding: 3px 8px;
+  border-radius: 6px;
   background: var(--color-surface-muted);
-  font-size: 13.5px;
+  font-size: 12.5px;
 }
 
 .referenceName {
@@ -766,23 +880,60 @@
   white-space: nowrap;
 }
 
-@media (max-width: 1100px) {
-  .columns {
-    grid-template-columns: minmax(0, 1fr);
+@media (min-width: 721px) {
+  .board {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  }
+
+  .board > :last-child {
+    grid-column: 1 / -1;
   }
 }
 
-@media (max-width: 1024px) {
+@media (min-width: 1280px) {
+  .metrics {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px 12px;
+  }
+}
+
+@media (max-width: 1339px) {
   .profileGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .profileGroup + .profileGroup {
+    padding-inline-start: var(--space-4);
   }
 
   .profileGroup:last-child {
     grid-column: 1 / -1;
     padding-inline-start: 0;
-    padding-top: var(--space-4);
+    padding-top: 12px;
     border-inline-start: 0;
     border-top: 1px solid var(--color-line);
+  }
+}
+
+@media (min-width: 721px) and (max-width: 900px) {
+  .creditFacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .creditBalanceFact {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 5px;
+    border-top: 1px dashed var(--color-line);
+    text-align: left;
+  }
+
+  .creditBalanceFact dd {
+    margin: 0;
   }
 }
 
@@ -792,71 +943,118 @@
   }
 
   .balanceBlock {
-    padding: var(--space-4) var(--space-5) var(--space-5);
-  }
-
-  .balanceFoot {
-    margin-top: 0;
-  }
-
-  .creditDetail {
-    padding: var(--space-4) var(--space-5) var(--space-5);
+    padding: 12px 16px 14px;
   }
 }
 
 @media (max-width: 720px) {
-  .back {
-    margin-inline-start: calc(var(--space-2) * -1);
+  .page {
+    gap: 6px;
+  }
+
+  .pager {
+    margin-inline-end: 0;
+  }
+
+  .topBar .back {
+    min-height: 44px;
+  }
+
+  .pagerLabel {
+    display: none;
+  }
+
+  .pagerButton,
+  .pagerButtonDisabled {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+  }
+
+  .pagerCount {
+    min-width: 0;
+    padding: 0 3px;
+    font-size: 12px;
   }
 
   .profile {
-    align-items: flex-start;
-    gap: var(--space-3);
+    gap: 10px;
   }
 
   .avatar {
-    width: 48px;
-    height: 48px;
-    font-size: 18px;
+    width: 42px;
+    height: 42px;
+    font-size: 15px;
+  }
+
+  .name {
+    font-size: 23px;
   }
 
   .profileMeta {
-    gap: 2px var(--space-4);
+    gap: 1px 12px;
   }
 
-  .profileMeta > div {
-    gap: 0 5px;
+  .profileMeta dt {
+    font-size: 11.5px;
+  }
+
+  .profileMeta dd {
+    font-size: 13px;
+  }
+
+  .content {
+    gap: 10px;
+  }
+
+  .board {
+    gap: 10px;
+  }
+
+  .panelHead {
+    padding: 10px 12px 4px;
+  }
+
+  .panelTitle {
+    font-size: 16px;
+  }
+
+  .panelBody {
+    padding: 4px 12px 10px;
   }
 
   .creditHead {
-    padding: var(--space-3) var(--space-4);
+    padding: 9px 12px 8px;
+  }
+
+  .creditTitle {
+    font-size: 16.5px;
   }
 
   .balanceBlock {
-    padding: var(--space-4);
+    padding: 12px;
+  }
+
+  .balanceBlock .payButton {
+    min-height: 44px;
   }
 
   .creditDetail {
-    gap: var(--space-3);
-    padding: var(--space-4);
+    gap: 10px;
+    padding: 11px 12px 12px;
   }
 
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3) var(--space-4);
+    gap: 10px 12px;
   }
 
   .metricValue {
-    font-size: 17.5px;
+    font-size: 17px;
   }
 
   .cartilla {
-    width: 100%;
-    gap: 4px;
-  }
-
-  .creditActions button {
-    width: 100%;
+    width: min(100%, calc(var(--cartilla-columns, 10) * 32px + (var(--cartilla-columns, 10) - 1) * 4px));
   }
 
   .paymentList {
@@ -866,34 +1064,61 @@
     scrollbar-gutter: auto;
   }
 
+  .paymentDate {
+    width: 40px;
+    height: 40px;
+  }
+
   .profileGrid {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
+    gap: 12px;
   }
 
   .profileGroup + .profileGroup,
   .profileGroup:last-child {
     grid-column: auto;
     padding-inline-start: 0;
-    padding-top: var(--space-4);
+    padding-top: 10px;
     border-inline-start: 0;
     border-top: 1px solid var(--color-line);
   }
 
+  .dataList {
+    column-gap: 8px;
+  }
+
+  .dataList dd {
+    font-size: 13px;
+  }
+
+  .curp {
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+  }
+
   .missing {
-    padding: var(--space-5) var(--space-4);
+    padding: var(--space-4);
   }
 }
 
 @media (max-width: 360px) {
+  .topBar .back {
+    margin-inline-start: -8px;
+    padding-inline: 8px;
+  }
+
   .avatar {
-    width: 42px;
-    height: 42px;
-    font-size: 16px;
+    width: 38px;
+    height: 38px;
+    font-size: 14px;
+  }
+
+  .name {
+    font-size: 21px;
   }
 
   .balanceAmount {
-    font-size: 30px;
+    font-size: 27px;
   }
 
   .metricValue {
@@ -901,11 +1126,19 @@
   }
 
   .paymentDate {
-    width: 42px;
-    height: 42px;
+    width: 38px;
+    height: 38px;
   }
 
   .paymentAmount {
-    font-size: 17.5px;
+    font-size: 16px;
+  }
+
+  .creditFacts dd {
+    font-size: 12.5px;
+  }
+
+  .creditBalanceFact dd {
+    font-size: 15.5px;
   }
 }

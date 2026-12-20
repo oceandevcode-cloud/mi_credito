@@ -1,6 +1,6 @@
 'use client';
 
-import { PanelBodyCommon, PanelCommon, PanelHeaderCommon } from '@/components/common/PanelCommon';
+import { PanelCommon } from '@/components/common/PanelCommon';
 import { CreditStatusBadge } from '@/components/credits/CreditStatusBadge';
 import type { Credit, CreditProduct } from '@/types/credit';
 import { classNames } from '@/utils/common/classNames';
@@ -28,8 +28,11 @@ export function ClientCreditHistory({
 
   return (
     <PanelCommon aria-label="Historial de créditos" className={styles.panel}>
-      <PanelHeaderCommon title="Historial de créditos" description={description} />
-      <PanelBodyCommon>
+      <header className={styles.panelHead}>
+        <h2 className={styles.panelTitle}>Historial de créditos</h2>
+        <p className={styles.panelSub}>{description}</p>
+      </header>
+      <div className={styles.panelBody}>
         <ol className={styles.creditList}>
           {credits.map(credit => {
             const isCurrent = credit.id === currentId;
@@ -79,7 +82,7 @@ export function ClientCreditHistory({
             );
           })}
         </ol>
-      </PanelBodyCommon>
+      </div>
     </PanelCommon>
   );
 }

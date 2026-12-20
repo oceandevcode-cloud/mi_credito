@@ -95,7 +95,7 @@ export function CurrentCreditPanel({
   return (
     <section className={styles.creditPanel} aria-labelledby="current-credit-title">
       <header className={styles.creditHead}>
-        <div>
+        <div className={styles.creditHeading}>
           <h2 id="current-credit-title" className={styles.creditTitle}>Crédito actual</h2>
           <p className={styles.creditSub}>
             {credit.product}, plazo de {credit.term ?? '—'} pagos
@@ -117,6 +117,25 @@ export function CurrentCreditPanel({
           </p>
           <div className={styles.balanceTrack} aria-hidden="true">
             <span className={styles.balanceFill} style={{ width: `${paidPercent}%` }} />
+          </div>
+
+          <div className={styles.balanceAction}>
+            {canPay ? (
+              <ButtonCommon
+                variant="primary"
+                icon="payments"
+                onClick={() => onRegisterPayment(credit)}
+                className={styles.payButton}
+              >
+                Registrar pago
+              </ButtonCommon>
+            ) : (
+              <p className={styles.balanceNote}>
+                {credit.pending
+                  ? 'Solicitud pendiente de activación; aún no hay pagos.'
+                  : 'Crédito liquidado. No hay pagos pendientes.'}
+              </p>
+            )}
           </div>
         </div>
 
@@ -238,20 +257,6 @@ export function CurrentCreditPanel({
               </ul>
             </div>
           )}
-
-          <div className={styles.creditActions}>
-            {canPay ? (
-              <ButtonCommon variant="primary" icon="payments" onClick={() => onRegisterPayment(credit)}>
-                Registrar pago
-              </ButtonCommon>
-            ) : (
-              <p className={styles.creditNote}>
-                {credit.pending
-                  ? 'Solicitud pendiente de activación; aún no hay pagos.'
-                  : 'Crédito liquidado. No hay pagos pendientes.'}
-              </p>
-            )}
-          </div>
         </div>
       </div>
     </section>
