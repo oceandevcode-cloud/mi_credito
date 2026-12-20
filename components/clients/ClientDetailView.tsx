@@ -45,6 +45,7 @@ function DetailSearch({ directorySearch, clients, managerView }: DetailSearchPro
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!query.trim()) return;
     if (matches[0]) {
       router.push(`/clients/${matches[0].id}${buildDirectorySearch({ ...filters, query })}`);
       setIsOpen(false);
@@ -77,34 +78,38 @@ function DetailSearch({ directorySearch, clients, managerView }: DetailSearchPro
         onChange={setQuery}
         className={styles.detailSearch}
       />
-      {isOpen && (
+      {isOpen && query.trim() && (
         <div className={styles.searchResults} role="listbox" aria-label="Clientes encontrados">
+          <div className={styles.searchResultsHeader}>
+            <span>Clientes encontrados</span>
+            {matches.length > 0 && <small>{matches.length} resultado{matches.length === 1 ? '' : 's'}</small>}
+          </div>
           {matches.length > 0 ? matches.map(client => (
-            <button
-              key={client.id}
-              className={styles.searchResult}
-              type="button"
-              role="option"
-              aria-selected={false}
-              onMouseDown={event => event.preventDefault()}
-              onClick={() => selectClient(client.id)}
-            >
-              <span className={styles.searchResultInitials} aria-hidden="true">
-                {getInitials(client.name)}
-              </span>
-              <span className={styles.searchResultInfo}>
-                <strong>{client.name}</strong>
-                <small>{client.id} · {client.phone ?? 'Sin teléfono'}</small>
-              </span>
-              <span className={styles.searchResultMeta}>
-                <span>{client.bank ?? 'Sin sucursal'}</span>
-                <span>{client.product} · {client.promoter ?? 'Sin ejecutivo'}</span>
-              </span>
-              <ClientStatusBadge credit={client} />
-            </button>
-          )) : (
-            <p className={styles.searchEmpty}>No encontramos clientes con ese dato.</p>
-          )}
+              <button
+                key={client.id}
+                className={styles.searchResult}
+                type="button"
+                role="option"
+                aria-selected={false}
+                onMouseDown={event => event.preventDefault()}
+                onClick={() => selectClient(client.id)}
+              >
+                <span className={styles.searchResultInitials} aria-hidden="true">
+                  {getInitials(client.name)}
+                </span>
+                <span className={styles.searchResultInfo}>
+                  <strong>{client.name}</strong>
+                  <small>{client.id} · {client.phone ?? 'Sin teléfono'}</small>
+                </span>
+                <span className={styles.searchResultMeta}>
+                  <span>{client.bank ?? 'Sin sucursal'}</span>
+                  <span>{client.product} · {client.promoter ?? 'Sin ejecutivo'}</span>
+                </span>
+                <ClientStatusBadge credit={client} />
+              </button>
+            )) : (
+              <p className={styles.searchEmpty}>No encontramos clientes con ese dato.</p>
+            )}
         </div>
       )}
     </form>
