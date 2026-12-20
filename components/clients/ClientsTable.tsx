@@ -34,6 +34,8 @@ interface ClientsTableProps {
   onSearchChange: (value: string) => void;
   managerView?: boolean;
   filters?: ClientFilters;
+  /** Serialized directory search/filter query (`?q=...`) to keep when opening a client. */
+  directorySearch?: string;
 }
 
 export function ClientsTable({
@@ -43,6 +45,7 @@ export function ClientsTable({
   onSearchChange,
   managerView = false,
   filters,
+  directorySearch = '',
 }: ClientsTableProps) {
   return (
     <PanelCommon aria-label="Clientes" className={managerView ? styles.managerPanel : undefined}>
@@ -119,7 +122,7 @@ export function ClientsTable({
           <tr key={client.id}>
             <td>
               <Link
-                href={`/clients/${client.id}`}
+                href={`/clients/${client.id}${directorySearch}`}
                 className={styles.rowLink}
                 title={`Ver ficha de ${client.name}`}
               >
