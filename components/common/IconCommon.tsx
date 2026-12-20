@@ -11,6 +11,7 @@ const ICON_PATHS: Record<IconName, string> = {
   settings: 'M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4M9 16v4',
   search: 'M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14zm5-2 6 6',
   arrow: 'M5 12h14m-5-5 5 5-5 5',
+  arrowLeft: 'M19 12H5m5-5-5 5 5 5',
   plus: 'M12 5v14M5 12h14',
   menu: 'M4 6h16M4 12h16M4 18h16',
   close: 'm6 6 12 12M18 6 6 18',

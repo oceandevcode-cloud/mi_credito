@@ -39,6 +39,11 @@ export function getScheduledEndDate(
   return paymentDate;
 }
 
+export function getCreditTotal(credit: Pick<Credit, 'installment' | 'term'>): number | null {
+  if (!credit.term || !Number.isInteger(credit.term) || credit.term < 1) return null;
+  return Math.round(credit.installment * credit.term * 100) / 100;
+}
+
 export function getCreditStatus(credit: Credit, today: string): CreditStatus {
   if (!credit.balance) return 'settled';
   if (!credit.dueDate || credit.dueDate < today) return 'overdue';

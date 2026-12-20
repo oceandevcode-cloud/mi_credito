@@ -9,6 +9,7 @@ export type IconName =
   | 'settings'
   | 'search'
   | 'arrow'
+  | 'arrowLeft'
   | 'plus'
   | 'menu'
   | 'close'
