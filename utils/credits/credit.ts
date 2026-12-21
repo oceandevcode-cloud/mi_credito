@@ -117,8 +117,28 @@ export function normalizeCurp(value: string): string {
   return value.trim().toUpperCase();
 }
 
+const CURP_ALPHABET = '0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+const CURP_PATTERN = /^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/;
+
+/** Official CURP check digit computed from the first 17 characters. */
+export function getCurpCheckDigit(value: string): string | null {
+  const curp = normalizeCurp(value);
+  if (curp.length !== 17) return null;
+
+  let sum = 0;
+  for (let index = 0; index < 17; index += 1) {
+    const alphabetIndex = CURP_ALPHABET.indexOf(curp[index]);
+    if (alphabetIndex < 0) return null;
+    sum += (18 - index) * alphabetIndex;
+  }
+
+  return String((10 - (sum % 10)) % 10);
+}
+
 export function isValidCurp(value: string): boolean {
-  return /^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/.test(normalizeCurp(value));
+  const curp = normalizeCurp(value);
+  if (!CURP_PATTERN.test(curp)) return false;
+  return getCurpCheckDigit(curp.slice(0, 17)) === curp[17];
 }
 
 export function isValidPhone(value: string): boolean {

@@ -7,6 +7,7 @@ import {
   creditsForScope,
   filterByScope,
   getCreditStatus,
+  getCurpCheckDigit,
   getDaysOverdue,
   getNextPaymentNumber,
   getPendingAmount,
@@ -116,11 +117,19 @@ test('portfolio summary separates installments due now from outstanding balances
   assert.ok(Math.abs(summary.scheduledShare - 300 / 600) < 1e-9);
 });
 
-test('validators accept CURP, 10-digit phone and 5-digit postal code', () => {
-  assert.equal(isValidCurp('ABCD900101HABXYZ12'), true);
+test('validators accept CURP with check digit, 10-digit phone and 5-digit postal code', () => {
+  assert.equal(getCurpCheckDigit('ABCD900101HABXYZ1'), '8');
+  assert.equal(getCurpCheckDigit('RUMA900314MVZZRN0'), '5');
+  assert.equal(getCurpCheckDigit('too-short'), null);
+  assert.equal(isValidCurp('ABCD900101HABXYZ18'), true);
+  assert.equal(isValidCurp('abcd900101habxyz18'), true);
+  assert.equal(isValidCurp('ABCD900101HABXYZ12'), false);
+  assert.equal(isValidCurp('ABCD900101XABXYZ18'), false);
   assert.equal(isValidCurp('abc'), false);
   assert.equal(isValidPhone('9611234567'), true);
-  assert.equal(isValidPhone('123'), false);
+  assert.equal(isValidPhone('961123456'), false);
+  assert.equal(isValidPhone('96112345678'), false);
   assert.equal(isValidPostalCode('29000'), true);
+  assert.equal(isValidPostalCode('2900'), false);
   assert.equal(isValidPostalCode('123'), false);
 });
