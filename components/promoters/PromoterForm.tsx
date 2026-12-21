@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { ButtonCommon } from '@/components/common/ButtonCommon';
+import { ButtonLinkCommon } from '@/components/common/ButtonLinkCommon';
 import {
   FormActionsCommon,
   FormCommon,
@@ -131,6 +132,11 @@ export function PromoterForm() {
     <PanelCommon aria-label="Registro de ejecutivo" className={styles.panel}>
       <div ref={formRef}>
         <FormCommon onSubmit={handleSubmit} noValidate aria-label="Registrar ejecutivo">
+          <div className={styles.formTopBar}>
+            <ButtonLinkCommon href="/promoters" variant="ghost" size="small" icon="arrowLeft">
+              Volver a Ejecutivos
+            </ButtonLinkCommon>
+          </div>
           <nav className={styles.steps} aria-label="Progreso del registro">
             <StepButton step={1} currentStep={step} shortLabel="Datos" onClick={() => goToStep(1)}>
               Datos personales
