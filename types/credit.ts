@@ -59,6 +59,7 @@ export interface Payment {
 
 export interface Promoter {
   id: string;
+  employeeNumber: string;
   name: string;
   birthDate: string;
   curp: string;
@@ -74,6 +75,7 @@ export interface Promoter {
 }
 
 export interface PromoterDraft {
+  employeeNumber?: string;
   name: string;
   birthDate: string;
   curp: string;
@@ -84,6 +86,7 @@ export interface PromoterDraft {
   postalCode: string;
   branch: string;
   product: string;
+  password: string;
 }
 
 export interface PaymentInput {

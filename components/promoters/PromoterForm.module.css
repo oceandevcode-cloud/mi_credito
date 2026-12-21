@@ -43,6 +43,17 @@
 
 .back {
   flex: 0 0 auto;
+  width: 42px;
+  min-height: 42px;
+  padding: 0;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+
+.back:hover {
+  border-color: var(--color-leaf);
+  background: var(--color-leaf-soft);
 }
 
 .panel {
@@ -200,6 +211,12 @@
   min-width: 0;
 }
 
+.assignmentNote {
+  margin: -4px 0 var(--space-4);
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
 .span2 {
   grid-column: span 2;
 }
@@ -244,7 +261,8 @@
   }
 
   .back {
-    padding-inline: 0;
+    width: 38px;
+    min-height: 38px;
   }
 
   .steps {

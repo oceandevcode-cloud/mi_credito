@@ -10,7 +10,6 @@ import {
   FormSectionCommon,
   FormSectionTitleCommon,
 } from '@/components/common/FormCommon';
-import { IconCommon } from '@/components/common/IconCommon';
 import { PanelCommon } from '@/components/common/PanelCommon';
 import { SelectFieldCommon } from '@/components/common/SelectFieldCommon';
 import { TextFieldCommon } from '@/components/common/TextFieldCommon';
@@ -32,7 +31,7 @@ type Step = 1 | 2 | 3;
 
 const PERSONAL_FIELDS: PromoterField[] = ['name', 'birthDate', 'curp', 'phone'];
 const ADDRESS_FIELDS: PromoterField[] = ['street', 'postalCode', 'neighborhood', 'municipality'];
-const ASSIGNMENT_FIELDS: PromoterField[] = ['branch', 'product'];
+const ASSIGNMENT_FIELDS: PromoterField[] = ['branch', 'product', 'password'];
 const STEP_FIELDS: Record<Step, PromoterField[]> = {
   1: PERSONAL_FIELDS,
   2: ADDRESS_FIELDS,
@@ -60,7 +59,7 @@ function visibleFieldErrors(
 
 export function PromoterForm() {
   const router = useRouter();
-  const { today, banks, products, createPromoter } = useCreditApp();
+  const { today, banks, products, promoters, createPromoter } = useCreditApp();
   const [values, setValues] = useState<PromoterDraft>(EMPTY_PROMOTER_DRAFT);
   const [touched, setTouched] = useState<TouchedFields>({});
   const [step, setStep] = useState<Step>(1);
@@ -70,10 +69,10 @@ export function PromoterForm() {
   const isValid = Object.keys(errors).length === 0;
   const currentFields = STEP_FIELDS[step];
   const visibleErrors = visibleFieldErrors(errors, touched, currentFields);
-  const hasVisibleErrors = Object.keys(visibleErrors).length > 0;
   const stepValid = (target: Step) => STEP_FIELDS[target].every(field => !errors[field]);
   const canVisitStep2 = stepValid(1);
   const canVisitStep3 = canVisitStep2 && stepValid(2);
+  const employeeNumber = `EMP-${String(promoters.length + 1).padStart(3, '0')}`;
 
   function handleChange(field: PromoterField, event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     const value = sanitizeFieldValue(field, event.target.value);
@@ -125,14 +124,8 @@ export function PromoterForm() {
       return;
     }
 
-    if (createPromoter(normalizePromoterDraft(values))) router.push('/promoters');
+    if (createPromoter(normalizePromoterDraft({ ...values, employeeNumber }))) router.push('/promoters');
   }
-
-  const submitHint = isValid
-    ? 'Todo listo para registrar.'
-    : hasVisibleErrors
-      ? 'Corrige los campos marcados.'
-      : 'Completa los campos para continuar.';
 
   return (
     <PanelCommon aria-label="Registro de ejecutivo" className={styles.panel}>
@@ -182,8 +175,10 @@ export function PromoterForm() {
           {step === 3 && (
             <FormSectionCommon aria-label="Asignación">
               <FormSectionTitleCommon>Asignación</FormSectionTitleCommon>
-              <p className={styles.assignmentNote}>Define la sucursal y el producto que manejará este ejecutivo.</p>
-              <FormGridCommon columns={2}>
+              <p className={styles.assignmentNote}>Configura el acceso y la asignación de este ejecutivo.</p>
+              <FormGridCommon columns={6}>
+                <FieldCell className={styles.span3}><TextFieldCommon label="Número de empleado" name="employeeNumber" readOnly value={employeeNumber} hint="Se genera automáticamente." /></FieldCell>
+                <FieldCell className={styles.span3}><TextFieldCommon label="Contraseña" name="password" type="password" autoComplete="new-password" required minLength={8} placeholder="Mínimo 8 caracteres" value={values.password} onChange={event => handleChange('password', event)} onBlur={() => handleBlur('password')} error={visibleErrors.password} /></FieldCell>
                 <SelectFieldCommon label="Sucursal" name="branch" required value={values.branch} onChange={event => handleChange('branch', event)} onBlur={() => handleBlur('branch')} error={visibleErrors.branch}>
                   <option value="" disabled>Selecciona una sucursal</option>
                   {banks.map(bank => <option key={bank} value={bank}>{bank}</option>)}
@@ -202,11 +197,7 @@ export function PromoterForm() {
               <ButtonCommon type="button" variant="primary" size="large" className={styles.continueButton} disabled={!stepValid(step)} onClick={handleContinue}>Continuar</ButtonCommon>
             ) : (
               <>
-                <p className={styles.submitHint} id="promoter-submit-hint" aria-live="polite" data-ready={isValid}>
-                  {isValid && <IconCommon name="check" size={15} className={styles.submitHintIcon} />}
-                  {submitHint}
-                </p>
-                <ButtonCommon type="submit" variant="primary" size="large" className={styles.continueButton} disabled={!isValid} aria-describedby="promoter-submit-hint">Registrar ejecutivo</ButtonCommon>
+                <ButtonCommon type="submit" variant="primary" size="large" className={styles.continueButton} disabled={!isValid}>Registrar ejecutivo</ButtonCommon>
               </>
             )}
           </FormActionsCommon>

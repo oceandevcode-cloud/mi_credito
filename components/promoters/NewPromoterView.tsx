@@ -14,9 +14,11 @@ export function NewPromoterView() {
             variant="ghost"
             size="default"
             icon="arrowLeft"
+            aria-label="Regresar a Ejecutivos"
+            title="Regresar a Ejecutivos"
             className={styles.back}
           >
-            Regresar
+            <span className={styles.srOnly}>Regresar</span>
           </ButtonLinkCommon>
           <h1 className={styles.title}>Nuevo ejecutivo</h1>
         </header>

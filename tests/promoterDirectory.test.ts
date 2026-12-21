@@ -12,6 +12,7 @@ import {
 function promoter(id: string, overrides: Partial<Promoter> = {}): Promoter {
   return {
     id,
+    employeeNumber: `EMP-${id.slice(-3)}`,
     name: `Ejecutivo ${id}`,
     birthDate: '1990-03-14',
     curp: 'RUMA900314MVZZRN05',

@@ -7,6 +7,7 @@ import type { Promoter } from '@/types/credit';
 export const SAMPLE_PROMOTERS: Promoter[] = [
   {
     id: 'PR-001',
+    employeeNumber: 'EMP-001',
     name: 'Ana Ruiz',
     birthDate: '1990-03-14',
     curp: 'RUMA900314MVZZRN05',
@@ -20,6 +21,7 @@ export const SAMPLE_PROMOTERS: Promoter[] = [
   },
   {
     id: 'PR-002',
+    employeeNumber: 'EMP-002',
     name: 'Luis Vega',
     birthDate: '1985-06-22',
     curp: 'VEGL850622HVZGRS09',
@@ -33,6 +35,7 @@ export const SAMPLE_PROMOTERS: Promoter[] = [
   },
   {
     id: 'PR-003',
+    employeeNumber: 'EMP-003',
     name: 'Mariana Solís',
     birthDate: '1992-11-08',
     curp: 'SOLM921108MVZLPS08',
@@ -46,6 +49,7 @@ export const SAMPLE_PROMOTERS: Promoter[] = [
   },
   {
     id: 'PR-004',
+    employeeNumber: 'EMP-004',
     name: 'Pedro Cárdenas',
     birthDate: '1978-12-05',
     curp: 'CARP781205HVZRDR03',

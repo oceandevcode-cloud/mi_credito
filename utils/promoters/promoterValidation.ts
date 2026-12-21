@@ -7,7 +7,7 @@ import {
   normalizeCurp,
 } from '../credits/credit.ts';
 
-export type PromoterField = keyof PromoterDraft;
+export type PromoterField = Exclude<keyof PromoterDraft, 'employeeNumber'>;
 
 export type PromoterFormErrors = Partial<Record<PromoterField, string>>;
 
@@ -23,9 +23,11 @@ export const PROMOTER_FIELD_ORDER: PromoterField[] = [
   'postalCode',
   'branch',
   'product',
+  'password',
 ];
 
 export const EMPTY_PROMOTER_DRAFT: PromoterDraft = {
+  employeeNumber: '',
   name: '',
   birthDate: '',
   curp: '',
@@ -36,10 +38,11 @@ export const EMPTY_PROMOTER_DRAFT: PromoterDraft = {
   postalCode: '',
   branch: '',
   product: '',
+  password: '',
 };
 
 function getFieldError(field: PromoterField, values: PromoterDraft, today: string): string | undefined {
-  const value = values[field].trim();
+  const value = String(values[field] ?? '').trim();
 
   switch (field) {
     case 'name':
@@ -89,6 +92,10 @@ function getFieldError(field: PromoterField, values: PromoterDraft, today: strin
 
     case 'product':
       return value ? undefined : 'Selecciona el producto.';
+
+    case 'password':
+      if (!value) return 'Crea una contraseña.';
+      return value.length >= 8 ? undefined : 'La contraseña debe tener al menos 8 caracteres.';
   }
 }
 
@@ -122,15 +129,16 @@ export function getFirstPromoterError(errors: PromoterFormErrors): string | unde
 /** Trims text fields and normalizes CURP before sending the draft to the store. */
 export function normalizePromoterDraft(values: PromoterDraft): PromoterDraft {
   return {
-    name: values.name.trim(),
-    birthDate: values.birthDate.trim(),
-    curp: normalizeCurp(values.curp),
-    phone: values.phone.trim(),
-    street: values.street.trim(),
-    neighborhood: values.neighborhood.trim(),
-    municipality: values.municipality.trim(),
-    postalCode: values.postalCode.trim(),
-    branch: values.branch.trim(),
-    product: values.product.trim(),
+    name: String(values.name ?? '').trim(),
+    birthDate: String(values.birthDate ?? '').trim(),
+    curp: normalizeCurp(String(values.curp ?? '')),
+    phone: String(values.phone ?? '').trim(),
+    street: String(values.street ?? '').trim(),
+    neighborhood: String(values.neighborhood ?? '').trim(),
+    municipality: String(values.municipality ?? '').trim(),
+    postalCode: String(values.postalCode ?? '').trim(),
+    branch: String(values.branch ?? '').trim(),
+    product: String(values.product ?? '').trim(),
+    password: String(values.password ?? '').trim(),
   };
 }

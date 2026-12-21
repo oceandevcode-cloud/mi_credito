@@ -85,6 +85,7 @@ export function CreditAppProvider({ children }: CreditAppProviderProps) {
     const promoter: Promoter = {
       id: `PR-${String(store.promoters.length + 1).padStart(3, '0')}`,
       ...draft,
+      employeeNumber: `EMP-${String(store.promoters.length + 1).padStart(3, '0')}`,
     };
     dispatch({ type: 'promoter/created', payload: promoter });
     showNotice(`Ejecutivo ${draft.name} registrado correctamente.`, 'success', '/promoters');

@@ -14,6 +14,7 @@ interface ButtonLinkCommonProps {
   iconPosition?: 'start' | 'end';
   className?: string;
   'aria-label'?: string;
+  title?: string;
   children: ReactNode;
 }
 

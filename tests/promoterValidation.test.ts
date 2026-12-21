@@ -21,6 +21,7 @@ const VALID_DRAFT = {
   postalCode: '96700',
   branch: 'Choapas',
   product: 'Semanal',
+  password: 'segura123',
 };
 
 test('a complete promoter draft passes every field validation', () => {
@@ -41,6 +42,7 @@ test('empty promoter draft reports one message per required field', () => {
   assert.equal(errors.postalCode, 'Escribe el código postal.');
   assert.equal(errors.branch, 'Selecciona la sucursal.');
   assert.equal(errors.product, 'Selecciona el producto.');
+  assert.equal(errors.password, 'Crea una contraseña.');
   assert.equal(getFirstPromoterError(errors), 'Escribe el nombre completo del ejecutivo.');
 });
 
