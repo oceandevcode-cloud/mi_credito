@@ -5,10 +5,11 @@ import { IconCommon } from '@/components/common/IconCommon';
 import styles from '@/components/common/ButtonCommon.module.css';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+export type ButtonSize = 'small' | 'default' | 'large';
 
 interface ButtonCommonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
-  size?: 'default' | 'small';
+  size?: ButtonSize;
   icon?: IconName;
   iconPosition?: 'start' | 'end';
 }
@@ -23,12 +24,19 @@ export function ButtonCommon({
   type = 'button',
   ...buttonProps
 }: ButtonCommonProps) {
-  const iconElement = icon ? <IconCommon name={icon} size={size === 'small' ? 15 : 17} className={styles.icon} /> : null;
+  const iconSize = size === 'small' ? 15 : size === 'large' ? 18 : 17;
+  const iconElement = icon ? <IconCommon name={icon} size={iconSize} className={styles.icon} /> : null;
 
   return (
     <button
       type={type}
-      className={classNames(styles.button, styles[variant], size === 'small' && styles.small, className)}
+      className={classNames(
+        styles.button,
+        styles[variant],
+        size === 'small' && styles.small,
+        size === 'large' && styles.large,
+        className,
+      )}
       {...buttonProps}
     >
       {iconPosition === 'start' && iconElement}

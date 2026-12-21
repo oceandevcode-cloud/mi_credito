@@ -14,4 +14,6 @@ export type IconName =
   | 'menu'
   | 'close'
   | 'chevronDown'
-  | 'clock';
+  | 'clock'
+  | 'alert'
+  | 'check';

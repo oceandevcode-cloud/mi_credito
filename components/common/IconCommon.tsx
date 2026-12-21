@@ -17,6 +17,8 @@ const ICON_PATHS: Record<IconName, string> = {
   close: 'm6 6 12 12M18 6 6 18',
   chevronDown: 'm6 9 6 6 6-6',
   clock: 'M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
+  alert: 'm21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z M12 9v4m0 4h.01',
+  check: 'm5 12.5 4.5 4.5L19 7',
 };
 
 interface IconCommonProps {

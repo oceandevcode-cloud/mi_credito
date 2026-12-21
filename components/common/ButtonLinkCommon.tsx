@@ -1,15 +1,15 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import type { ButtonSize, ButtonVariant } from '@/components/common/ButtonCommon';
 import type { IconName } from '@/types/icon';
 import { classNames } from '@/utils/common/classNames';
 import { IconCommon } from '@/components/common/IconCommon';
 import styles from '@/components/common/ButtonCommon.module.css';
-import type { ButtonVariant } from '@/components/common/ButtonCommon';
 
 interface ButtonLinkCommonProps {
   href: string;
   variant?: ButtonVariant;
-  size?: 'default' | 'small';
+  size?: ButtonSize;
   icon?: IconName;
   iconPosition?: 'start' | 'end';
   className?: string;
@@ -27,17 +27,24 @@ export function ButtonLinkCommon({
   children,
   ...linkProps
 }: ButtonLinkCommonProps) {
-  const iconElement = icon ? <IconCommon name={icon} size={size === 'small' ? 15 : 17} className={styles.icon} /> : null;
+  const iconSize = size === 'small' ? 15 : size === 'large' ? 18 : 17;
+  const iconElement = icon ? <IconCommon name={icon} size={iconSize} className={styles.icon} /> : null;
 
   return (
     <Link
       href={href}
-      className={classNames(styles.button, styles[variant], size === 'small' && styles.small, className)}
+      className={classNames(
+        styles.button,
+        styles[variant],
+        size === 'small' && styles.small,
+        size === 'large' && styles.large,
+        className,
+      )}
       {...linkProps}
     >
-      {iconPosition === 'start' && iconElement}
+      {iconElement && iconPosition === 'start' && iconElement}
       {children}
-      {iconPosition === 'end' && iconElement}
+      {iconElement && iconPosition === 'end' && iconElement}
     </Link>
   );
 }
