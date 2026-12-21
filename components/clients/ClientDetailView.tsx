@@ -1,18 +1,22 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState, type FocusEvent, type FormEvent } from 'react';
+import { useState, type FocusEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { ButtonLinkCommon } from '@/components/common/ButtonLinkCommon';
 import { SearchFieldCommon } from '@/components/common/SearchFieldCommon';
 import { ClientCreditHistory } from '@/components/clients/ClientCreditHistory';
 import { ClientProfileCard } from '@/components/clients/ClientProfileCard';
 import { ClientStatusBadge } from '@/components/clients/ClientStatusBadge';
 import { CurrentCreditPanel } from '@/components/clients/CurrentCreditPanel';
+import { PortfolioSelectFilter } from '@/components/portfolio/PortfolioSelectFilter';
+import { CLIENT_STATUS_LABELS, CLIENT_STATUS_OPTIONS, type ClientStatus } from '@/constants/clients/clientStatus';
 import { useCreditApp } from '@/hooks/common/useCreditApp';
 import {
   filterDirectoryClients,
   buildDirectorySearch,
+  getDirectoryFilterOptions,
   parseDirectoryFilters,
+  type DirectoryFilters,
 } from '@/utils/clients/clientDirectory';
 import {
   getClientCredits,
@@ -35,32 +39,56 @@ interface DetailSearchProps {
   managerView: boolean;
 }
 
+const SEARCH_RESULT_LIMIT = 8;
+
 function DetailSearch({ directorySearch, clients, managerView }: DetailSearchProps) {
   const router = useRouter();
-  const filters = parseDirectoryFilters(new URLSearchParams(directorySearch));
-  const [query, setQuery] = useState(filters.query);
+  const [filters, setFilters] = useState<DirectoryFilters>(() =>
+    parseDirectoryFilters(new URLSearchParams(directorySearch)),
+  );
   const [isOpen, setIsOpen] = useState(false);
-  const directoryClients = filterDirectoryClients(clients, { ...filters, query: '' }, managerView);
-  const matches = filterDirectoryClients(directoryClients, { ...filters, query }, managerView).slice(0, 7);
+  const filterOptions = getDirectoryFilterOptions(clients);
+  const allMatches = filterDirectoryClients(clients, filters, managerView);
+  const matches = allMatches.slice(0, SEARCH_RESULT_LIMIT);
+  const hasFilters = Boolean(
+    filters.status || filters.advisor || filters.branch || filters.product,
+  );
+  const hasRefinement = Boolean(filters.query.trim() || (managerView && hasFilters));
+
+  function updateFilter(patch: Partial<DirectoryFilters>) {
+    setFilters(current => ({ ...current, ...patch }));
+    setIsOpen(true);
+  }
+
+  function close() {
+    setIsOpen(false);
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!query.trim()) return;
-    if (matches[0]) {
-      router.push(`/clients/${matches[0].id}${buildDirectorySearch({ ...filters, query })}`);
-      setIsOpen(false);
+    if (!hasRefinement) return;
+    if (allMatches[0]) {
+      router.push(`/clients/${allMatches[0].id}${buildDirectorySearch(filters)}`);
+      close();
       return;
     }
-    router.push(buildDirectorySearch({ ...filters, query }) || '/clients');
+    router.push(`/clients${buildDirectorySearch(filters)}`);
+    close();
   }
 
   function handleBlur(event: FocusEvent<HTMLFormElement>) {
-    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsOpen(false);
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) close();
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLFormElement>) {
+    if (event.key !== 'Escape') return;
+    close();
+    (event.target as HTMLElement).blur();
   }
 
   function selectClient(id: string) {
-    router.push(`/clients/${id}${buildDirectorySearch({ ...filters, query })}`);
-    setIsOpen(false);
+    router.push(`/clients/${id}${buildDirectorySearch(filters)}`);
+    close();
   }
 
   return (
@@ -69,47 +97,105 @@ function DetailSearch({ directorySearch, clients, managerView }: DetailSearchPro
       onSubmit={handleSubmit}
       onFocus={() => setIsOpen(true)}
       onBlur={handleBlur}
+      onKeyDown={handleKeyDown}
       role="search"
     >
-        <SearchFieldCommon
-          label="Buscar cliente o folio"
-          placeholder="Cliente o folio…"
-        value={query}
-        onChange={setQuery}
+      <SearchFieldCommon
+        label="Buscar cliente o folio"
+        placeholder="Cliente o folio…"
+        value={filters.query}
+        onChange={value => updateFilter({ query: value })}
         className={styles.detailSearch}
       />
-      {isOpen && query.trim() && (
-        <div className={styles.searchResults} role="listbox" aria-label="Clientes encontrados">
-          <div className={styles.searchResultsHeader}>
-            <span>Clientes encontrados</span>
-            {matches.length > 0 && <small>{matches.length} resultado{matches.length === 1 ? '' : 's'}</small>}
-          </div>
-          {matches.length > 0 ? matches.map(client => (
-              <button
-                key={client.id}
-                className={styles.searchResult}
-                type="button"
-                role="option"
-                aria-selected={false}
-                onMouseDown={event => event.preventDefault()}
-                onClick={() => selectClient(client.id)}
+      {isOpen && (
+        <div className={styles.searchPanel}>
+          {managerView && (
+            <div className={styles.searchFilters} aria-label="Filtros de clientes">
+              <PortfolioSelectFilter
+                name="estado"
+                label="Estado"
+                value={filters.status}
+                onChange={value => updateFilter({ status: value as ClientStatus | '' })}
+                className={styles.searchFilter}
               >
-                <span className={styles.searchResultInitials} aria-hidden="true">
-                  {getInitials(client.name)}
-                </span>
-                <span className={styles.searchResultInfo}>
-                  <strong>{client.name}</strong>
-                  <small>{client.id} · {client.phone ?? 'Sin teléfono'}</small>
-                </span>
-                <span className={styles.searchResultMeta}>
-                  <span>{client.bank ?? 'Sin sucursal'}</span>
-                  <span>{client.product} · {client.promoter ?? 'Sin ejecutivo'}</span>
-                </span>
-                <ClientStatusBadge credit={client} />
-              </button>
-            )) : (
-              <p className={styles.searchEmpty}>No encontramos clientes con ese dato.</p>
-            )}
+                {CLIENT_STATUS_OPTIONS.map(status => (
+                  <option key={status} value={status}>
+                    {CLIENT_STATUS_LABELS[status]}
+                  </option>
+                ))}
+              </PortfolioSelectFilter>
+              <PortfolioSelectFilter
+                name="ejecutivo"
+                label="Ejecutivo"
+                value={filters.advisor}
+                onChange={value => updateFilter({ advisor: value })}
+                className={styles.searchFilter}
+              >
+                {filterOptions.advisors.map(advisor => <option key={advisor}>{advisor}</option>)}
+              </PortfolioSelectFilter>
+              <PortfolioSelectFilter
+                name="sucursal"
+                label="Sucursal"
+                value={filters.branch}
+                onChange={value => updateFilter({ branch: value })}
+                className={styles.searchFilter}
+              >
+                {filterOptions.branches.map(branch => <option key={branch}>{branch}</option>)}
+              </PortfolioSelectFilter>
+              <PortfolioSelectFilter
+                name="producto"
+                label="Producto"
+                value={filters.product}
+                onChange={value => updateFilter({ product: value })}
+                className={styles.searchFilter}
+              >
+                {filterOptions.products.map(product => <option key={product}>{product}</option>)}
+              </PortfolioSelectFilter>
+            </div>
+          )}
+
+          <div className={styles.searchSummary}>
+            <span>{hasRefinement ? 'Clientes encontrados' : 'Todos los clientes'}</span>
+            <small>{allMatches.length} {allMatches.length === 1 ? 'cliente' : 'clientes'}</small>
+          </div>
+
+          {matches.length > 0 ? (
+            <div className={styles.searchList} role="listbox" aria-label="Clientes encontrados">
+              {matches.map(client => (
+                <button
+                  key={client.id}
+                  className={styles.searchResult}
+                  type="button"
+                  role="option"
+                  aria-selected={false}
+                  onMouseDown={event => event.preventDefault()}
+                  onClick={() => selectClient(client.id)}
+                >
+                  <span className={styles.searchResultInitials} aria-hidden="true">
+                    {getInitials(client.name)}
+                  </span>
+                  <span className={styles.searchResultInfo}>
+                    <strong>{client.name}</strong>
+                    <small>{client.id} · {client.phone ?? 'Sin teléfono'}</small>
+                  </span>
+                  <span className={styles.searchResultMeta}>
+                    <span>{client.bank ?? 'Sin sucursal'}</span>
+                    <span>{client.product}</span>
+                    <span>{client.promoter ?? 'Sin ejecutivo'}</span>
+                  </span>
+                  <ClientStatusBadge credit={client} />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className={styles.searchEmpty}>No hay clientes con esa búsqueda o filtros.</p>
+          )}
+
+          {allMatches.length > matches.length && (
+            <p className={styles.searchHint}>
+              Mostrando {matches.length} de {allMatches.length}. Afina la búsqueda o los filtros.
+            </p>
+          )}
         </div>
       )}
     </form>
@@ -141,6 +227,7 @@ export function ClientDetailView({ clientId, directorySearch = '' }: ClientDetai
           Regresar
         </ButtonLinkCommon>
         <DetailSearch
+          key={clientId}
           directorySearch={directorySearch}
           clients={clients}
           managerView={role.scope.type === 'all'}
@@ -162,10 +249,6 @@ export function ClientDetailView({ clientId, directorySearch = '' }: ClientDetai
                 <div>
                   <dt>Folio</dt>
                   <dd>{currentCredit.id}</dd>
-                </div>
-                <div>
-                  <dt>Producto</dt>
-                  <dd>{currentCredit.product}</dd>
                 </div>
                 <div>
                   <dt>Sucursal</dt>

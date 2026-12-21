@@ -6,6 +6,7 @@ import {
   EMPTY_DIRECTORY_FILTERS,
   filterDirectoryClients,
   getClientPeers,
+  getDirectoryFilterOptions,
   parseDirectoryFilters,
 } from '../utils/clients/clientDirectory.ts';
 
@@ -82,6 +83,21 @@ test('directory filtering matches name, folio or phone and applies manager filte
     filterDirectoryClients(clients, { ...EMPTY_DIRECTORY_FILTERS, branch: 'Agua Dulce' }, false).map(c => c.id),
     ['MC-1', 'MC-2', 'MC-3'],
   );
+});
+
+test('directory filter options list unique sorted advisors, branches and products', () => {
+  const clients = [
+    credit('MC-1', { promoter: 'Zoe Ruiz', bank: 'Choapas', product: 'Semanal' }),
+    credit('MC-2', { promoter: 'Ana Ruiz', bank: 'Agua Dulce', product: 'Diario' }),
+    credit('MC-3', { promoter: 'Ana Ruiz', bank: 'Choapas', product: 'Semanal' }),
+    credit('MC-4', { promoter: null, bank: null, product: 'Quincenal' }),
+  ];
+
+  assert.deepEqual(getDirectoryFilterOptions(clients), {
+    advisors: ['Ana Ruiz', 'Zoe Ruiz'],
+    branches: ['Agua Dulce', 'Choapas'],
+    products: ['Diario', 'Quincenal', 'Semanal'],
+  });
 });
 
 test('directory peers follow the visible order and clamp at both ends', () => {

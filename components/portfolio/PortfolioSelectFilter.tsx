@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, type ReactNode } from 'react';
+import { classNames } from '@/utils/common/classNames';
 import { IconCommon } from '@/components/common/IconCommon';
 import styles from '@/components/portfolio/PortfolioSelectFilter.module.css';
 
@@ -9,14 +10,15 @@ interface PortfolioSelectFilterProps {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  className?: string;
   children: ReactNode;
 }
 
-export function PortfolioSelectFilter({ name, label, value, onChange, children }: PortfolioSelectFilterProps) {
+export function PortfolioSelectFilter({ name, label, value, onChange, className, children }: PortfolioSelectFilterProps) {
   const selectRef = useRef<HTMLSelectElement>(null);
 
   return (
-    <div className={styles.filter} data-selected={Boolean(value)}>
+    <div className={classNames(styles.filter, className)} data-selected={Boolean(value)}>
       <select
         ref={selectRef}
         className={styles.select}

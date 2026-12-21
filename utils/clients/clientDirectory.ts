@@ -12,6 +12,26 @@ export interface DirectoryFilters {
   product: string;
 }
 
+export interface DirectoryFilterOptions {
+  advisors: string[];
+  branches: string[];
+  products: string[];
+}
+
+function uniqueSorted(values: Array<string | null | undefined>): string[] {
+  return Array.from(new Set(values.filter((value): value is string => Boolean(value))))
+    .sort((first, second) => first.localeCompare(second, 'es-MX'));
+}
+
+/** Filter choices shared by the clients table and the quick search inside a detail view. */
+export function getDirectoryFilterOptions(clients: Credit[]): DirectoryFilterOptions {
+  return {
+    advisors: uniqueSorted(clients.map(client => client.promoter)),
+    branches: uniqueSorted(clients.map(client => client.bank)),
+    products: uniqueSorted(clients.map(client => client.product)),
+  };
+}
+
 export const EMPTY_DIRECTORY_FILTERS: DirectoryFilters = {
   query: '',
   status: '',

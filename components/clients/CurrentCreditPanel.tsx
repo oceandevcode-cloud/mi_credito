@@ -100,9 +100,7 @@ export function CurrentCreditPanel({
       <header className={styles.creditHead}>
         <div className={styles.creditHeading}>
           <h2 id="current-credit-title" className={styles.creditTitle}>Crédito actual</h2>
-          <p className={styles.creditSub}>
-            {credit.product}, plazo de {credit.term ?? '—'} pagos
-          </p>
+          <p className={styles.creditSub}>{credit.product}</p>
         </div>
         <CreditStatusBadge status={status} />
       </header>
@@ -191,9 +189,7 @@ export function CurrentCreditPanel({
               <dt>Total del crédito</dt>
               <dd className={styles.metricValue}>{total !== null ? formatCurrency(total) : '—'}</dd>
               <dd className={styles.metricNote}>
-                {credit.term
-                  ? `${credit.term} pagos de ${formatCurrency(credit.installment)}`
-                  : 'Plan por definir'}
+                {total !== null ? 'Monto total a pagar' : 'Plan por definir'}
               </dd>
             </div>
 
@@ -201,7 +197,9 @@ export function CurrentCreditPanel({
               <dt>Abonado</dt>
               <dd className={styles.metricValue}>{paidAmount !== null ? formatCurrency(paidAmount) : '—'}</dd>
               <dd className={styles.metricNote}>
-                {paidAmount !== null ? `${paidPercent}% del total` : 'Sin registro'}
+                {payments.length > 0
+                  ? `${payments.length} ${payments.length === 1 ? 'pago registrado' : 'pagos registrados'}`
+                  : 'Sin pagos registrados'}
               </dd>
             </div>
 
