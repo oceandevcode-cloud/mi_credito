@@ -103,6 +103,23 @@ export function PaymentsView() {
           )}
         </div>
 
+        <div className={styles.toolbarLegend}>
+          <ul className={styles.legend} aria-label="Referencia de días de atraso">
+            <li>
+              <span className={classNames(styles.swatch, styles.swatchOnTime)} aria-hidden="true" />
+              En tiempo: 0
+            </li>
+            <li>
+              <span className={classNames(styles.swatch, styles.swatchLate)} aria-hidden="true" />
+              Atrasado: 1, 2…
+            </li>
+            <li>
+              <span className={classNames(styles.swatch, styles.swatchEarly)} aria-hidden="true" />
+              Anticipado: -1, -2…
+            </li>
+          </ul>
+        </div>
+
         <TableCommon
           label="Movimientos de cobranza"
           className={styles.movementsTable}
@@ -126,9 +143,6 @@ export function PaymentsView() {
         >
           {visibleMovements.map(({ payment, advisor: paymentAdvisor }) => {
             const timing = getPaymentTiming(payment);
-            const timingText = timing.daysLate === null
-              ? timing.label
-              : `${timing.daysLate} · ${timing.label}`;
 
             return (
               <tr key={payment.id}>
@@ -142,14 +156,23 @@ export function PaymentsView() {
                   <time dateTime={payment.date}>{formatMediumDate(payment.date)}</time>
                 </td>
                 <td data-label="N.º de pago" className={tableStyles.numeric}>
-                  {payment.installmentNumber !== undefined ? `#${payment.installmentNumber}` : '—'}
+                  {payment.installmentNumber ?? '—'}
                 </td>
                 <td data-label="Importe" className={classNames(tableStyles.numeric, styles.amount)}>
                   <span className={tableStyles.cellMain}>{formatCurrency(payment.amount)}</span>
                 </td>
                 <td data-label="Días de atraso">
-                  <BadgeCommon tone={TIMING_TONES[timing.timing]} className={styles.timingBadge}>
-                    {timingText}
+                  <BadgeCommon
+                    tone={TIMING_TONES[timing.timing]}
+                    className={styles.timingBadge}
+                    title={timing.daysLate === null ? timing.label : `${timing.label} (${timing.daysLate})`}
+                    aria-label={
+                      timing.daysLate === null
+                        ? 'Sin fecha compromiso'
+                        : `${timing.daysLate} días de atraso, ${timing.label}`
+                    }
+                  >
+                    {timing.daysLate ?? '—'}
                   </BadgeCommon>
                 </td>
                 <td data-label="Asesor">{paymentAdvisor ?? 'Sin asignar'}</td>
