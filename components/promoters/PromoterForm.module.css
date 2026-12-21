@@ -108,15 +108,23 @@
   overflow: hidden;
 }
 
+.stepLabelShort {
+  display: none;
+}
+
 .stepProgress {
   display: block;
-  width: 50%;
+  width: 0;
   height: 100%;
   background: var(--color-leaf);
   transition: width 180ms ease;
 }
 
 .stepProgress[data-step='2'] {
+  width: 50%;
+}
+
+.stepProgress[data-step='3'] {
   width: 100%;
 }
 
@@ -185,14 +193,26 @@
   }
 
   .step {
-    gap: 6px;
-    font-size: 12px;
+    gap: 3px;
+    font-size: 11px;
   }
 
   .stepNumber {
     width: 20px;
     height: 20px;
     font-size: 11px;
+  }
+
+  .stepTrack {
+    min-width: 4px;
+  }
+
+  .stepLabelFull {
+    display: none;
+  }
+
+  .stepLabelShort {
+    display: inline;
   }
 
   .page {

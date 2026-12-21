@@ -21,6 +21,8 @@ export const PROMOTER_FIELD_ORDER: PromoterField[] = [
   'neighborhood',
   'municipality',
   'postalCode',
+  'branch',
+  'product',
 ];
 
 export const EMPTY_PROMOTER_DRAFT: PromoterDraft = {
@@ -32,6 +34,8 @@ export const EMPTY_PROMOTER_DRAFT: PromoterDraft = {
   neighborhood: '',
   municipality: '',
   postalCode: '',
+  branch: '',
+  product: '',
 };
 
 function getFieldError(field: PromoterField, values: PromoterDraft, today: string): string | undefined {
@@ -79,6 +83,12 @@ function getFieldError(field: PromoterField, values: PromoterDraft, today: strin
     case 'postalCode':
       if (!value) return 'Escribe el código postal.';
       return isValidPostalCode(value) ? undefined : 'El código postal debe tener 5 dígitos.';
+
+    case 'branch':
+      return value ? undefined : 'Selecciona la sucursal.';
+
+    case 'product':
+      return value ? undefined : 'Selecciona el producto.';
   }
 }
 
@@ -120,5 +130,7 @@ export function normalizePromoterDraft(values: PromoterDraft): PromoterDraft {
     neighborhood: values.neighborhood.trim(),
     municipality: values.municipality.trim(),
     postalCode: values.postalCode.trim(),
+    branch: values.branch.trim(),
+    product: values.product.trim(),
   };
 }

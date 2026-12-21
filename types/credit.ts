@@ -68,9 +68,9 @@ export interface Promoter {
   municipality: string;
   postalCode: string;
   /** Branch the executive reports to; drives the directory filter. */
-  branch?: string;
+  branch: string;
   /** Product the executive mainly places; drives the directory filter. */
-  product?: string;
+  product: string;
 }
 
 export interface PromoterDraft {
@@ -82,6 +82,8 @@ export interface PromoterDraft {
   neighborhood: string;
   municipality: string;
   postalCode: string;
+  branch: string;
+  product: string;
 }
 
 export interface PaymentInput {
