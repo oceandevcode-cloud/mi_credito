@@ -30,7 +30,8 @@ export function AppShell({ children }: AppShellProps) {
   if (!isAllowed || !sectionKey) return null;
 
   const visibleSections = getVisibleSections(role);
-  const fullHeightSection = roleId === 'manager' && sectionKey === 'portfolio';
+  const fullHeightSection =
+    sectionKey === 'payments' || (roleId === 'manager' && sectionKey === 'portfolio');
 
   return (
     <div className={classNames(styles.shell, fullHeightSection && styles.viewportShell)}>
