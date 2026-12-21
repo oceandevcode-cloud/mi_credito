@@ -188,11 +188,17 @@ export function CreditAppProvider({ children }: CreditAppProviderProps) {
         ? nextPaymentDate(currentCredit.dueDate, productPlan?.intervalDays ?? 1, DEMO_CATALOG.holidays)
         : currentCredit.dueDate;
 
+    const installmentNumber =
+      currentCredit.paymentNumber ??
+      store.payments.filter(payment => payment.creditId === currentCredit.id).length + 1;
     const payment: Payment = {
       id: `PAY-${String(store.payments.length + 1).padStart(3, '0')}`,
       creditId: currentCredit.id,
       clientName: currentCredit.name,
       date: input.date,
+      dueDate: currentCredit.dueDate ?? undefined,
+      installmentNumber,
+      advisor: currentCredit.promoter,
       amount,
       method: input.method,
     };

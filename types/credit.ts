@@ -49,6 +49,12 @@ export interface Payment {
   date: string;
   amount: number;
   method: PaymentMethod;
+  /** Scheduled due date of the installment this payment covers; used to measure days late. */
+  dueDate?: string;
+  /** 1-based installment number paid by this movement. */
+  installmentNumber?: number;
+  /** Advisor snapshot when the payment was registered. */
+  advisor?: string | null;
 }
 
 export interface Promoter {

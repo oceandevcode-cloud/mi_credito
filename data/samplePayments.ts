@@ -29,6 +29,9 @@ function buildSamplePayments(): Payment[] {
         creditId: credit.id,
         clientName: credit.name,
         date,
+        dueDate: date,
+        installmentNumber: index + 1,
+        advisor: credit.promoter,
         amount: credit.installment,
         method,
       });

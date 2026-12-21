@@ -1,0 +1,101 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: 0 var(--space-6) var(--space-4);
+}
+
+.managerToolbar {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.4fr) repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding: 0 var(--space-6) var(--space-3);
+}
+
+.managerToolbar > * {
+  width: 100%;
+  min-width: 0;
+}
+
+.managerToolbar > .managerSearch {
+  width: 100%;
+  min-height: 46px;
+  border-radius: var(--radius-md);
+}
+
+.movementsTable :is(th, td) {
+  padding-inline: 12px;
+}
+
+.movementsTable :is(th, td):first-child {
+  padding-inline-start: var(--space-6);
+}
+
+.movementsTable :is(th, td):last-child {
+  padding-inline-end: var(--space-6);
+}
+
+.movementsTable tbody tr:hover {
+  background: var(--color-surface-muted);
+}
+
+.movementsTable .amount {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.movementsTable .timingBadge {
+  padding: 4px 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 721px) and (max-width: 900px) {
+  .movementsTable :is(th, td) {
+    padding-inline: 8px;
+  }
+
+  .movementsTable :is(th, td):first-child {
+    padding-inline-start: var(--space-4);
+  }
+
+  .movementsTable :is(th, td):last-child {
+    padding-inline-end: var(--space-4);
+  }
+
+  .movementsTable .timingBadge {
+    padding: 3px 7px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 720px) {
+  .toolbar {
+    padding: 0 var(--space-4) var(--space-3);
+  }
+
+  .toolbar > * {
+    width: 100%;
+  }
+
+  .managerToolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0 var(--space-4) var(--space-3);
+  }
+
+  .managerToolbar > .managerSearch {
+    grid-column: 1 / -1;
+  }
+
+  .movementsTable .amount {
+    text-align: start;
+  }
+
+  .movementsTable tbody td:nth-child(6) {
+    grid-column: 1 / -1;
+  }
+
+  .movementsTable .timingBadge {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+}

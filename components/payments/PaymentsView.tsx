@@ -1,16 +1,61 @@
 'use client';
 
+import { useState } from 'react';
+import { BadgeCommon, type BadgeTone } from '@/components/common/BadgeCommon';
 import { PageHeaderCommon } from '@/components/common/PageHeaderCommon';
 import { PanelCommon, PanelHeaderCommon } from '@/components/common/PanelCommon';
+import { SearchFieldCommon } from '@/components/common/SearchFieldCommon';
 import { TableCommon } from '@/components/common/TableCommon';
 import tableStyles from '@/components/common/TableCommon.module.css';
+import { PortfolioSelectFilter } from '@/components/portfolio/PortfolioSelectFilter';
 import { useCreditApp } from '@/hooks/common/useCreditApp';
+import { classNames } from '@/utils/common/classNames';
 import { formatCurrency } from '@/utils/common/formatCurrency';
-import { formatShortDate } from '@/utils/common/formatDate';
+import { formatMediumDate } from '@/utils/common/formatDate';
+import { getPaymentTiming, type PaymentTiming } from '@/utils/payments/movement';
+import styles from '@/components/payments/PaymentsView.module.css';
+
+const TIMING_TONES: Record<PaymentTiming, BadgeTone> = {
+  onTime: 'success',
+  late: 'danger',
+  early: 'info',
+  unknown: 'neutral',
+};
+
+function uniqueSorted(values: Array<string | null | undefined>): string[] {
+  return Array.from(new Set(values.filter((value): value is string => Boolean(value))))
+    .sort((first, second) => first.localeCompare(second, 'es-MX'));
+}
 
 export function PaymentsView() {
-  const { role, payments } = useCreditApp();
+  const { role, clients, payments } = useCreditApp();
   const isAllScope = role.scope.type === 'all';
+  const [query, setQuery] = useState('');
+  const [advisor, setAdvisor] = useState('');
+  const [branch, setBranch] = useState('');
+
+  const creditById = new Map(clients.map(credit => [credit.id, credit]));
+  const movements = payments.map(payment => {
+    const credit = creditById.get(payment.creditId);
+    return {
+      payment,
+      advisor: payment.advisor ?? credit?.promoter ?? null,
+      branch: credit?.bank ?? null,
+    };
+  });
+  const advisors = uniqueSorted(movements.map(movement => movement.advisor));
+  const branches = uniqueSorted(movements.map(movement => movement.branch));
+  const normalizedQuery = query.trim().toLowerCase();
+  const hasFilters = Boolean(normalizedQuery || (isAllScope && (advisor || branch)));
+
+  const visibleMovements = movements.filter(movement => {
+    const haystack = `${movement.payment.clientName} ${movement.payment.creditId} ${movement.payment.id}`.toLowerCase();
+    if (normalizedQuery && !haystack.includes(normalizedQuery)) return false;
+    if (!isAllScope) return true;
+    if (advisor && movement.advisor !== advisor) return false;
+    if (branch && movement.branch !== branch) return false;
+    return true;
+  });
 
   return (
     <>
@@ -21,38 +66,96 @@ export function PaymentsView() {
       <PanelCommon aria-label="Movimientos de cobranza">
         <PanelHeaderCommon
           title="Pagos registrados"
-          description={`${payments.length} ${payments.length === 1 ? 'pago registrado' : 'pagos registrados'}`}
+          description={
+            hasFilters
+              ? `${visibleMovements.length} de ${movements.length} pagos con los filtros actuales`
+              : `${movements.length} ${movements.length === 1 ? 'pago registrado' : 'pagos registrados'}`
+          }
         />
+
+        <div className={classNames(styles.toolbar, isAllScope && styles.managerToolbar)}>
+          <SearchFieldCommon
+            label="Buscar cliente o folio"
+            placeholder="Cliente o folio…"
+            value={query}
+            onChange={setQuery}
+            className={isAllScope ? styles.managerSearch : undefined}
+          />
+          {isAllScope && (
+            <>
+              <PortfolioSelectFilter
+                name="ejecutivo"
+                label="Ejecutivo"
+                value={advisor}
+                onChange={setAdvisor}
+              >
+                {advisors.map(value => <option key={value}>{value}</option>)}
+              </PortfolioSelectFilter>
+              <PortfolioSelectFilter
+                name="sucursal"
+                label="Sucursal"
+                value={branch}
+                onChange={setBranch}
+              >
+                {branches.map(value => <option key={value}>{value}</option>)}
+              </PortfolioSelectFilter>
+            </>
+          )}
+        </div>
+
         <TableCommon
           label="Movimientos de cobranza"
-          isEmpty={payments.length === 0}
-          emptyMessage="Aún no hay pagos registrados. Registra un cobro desde la cartera."
+          className={styles.movementsTable}
+          isEmpty={visibleMovements.length === 0}
+          emptyMessage={
+            movements.length === 0
+              ? 'Aún no hay pagos registrados. Registra un cobro desde la cartera.'
+              : 'No hay pagos que coincidan con la búsqueda o los filtros.'
+          }
+          footer={`Mostrando ${visibleMovements.length} de ${movements.length} pagos`}
           header={
             <tr>
               <th scope="col">Cliente</th>
-              <th scope="col">Fecha</th>
-              <th scope="col">Importe</th>
-              <th scope="col">Método</th>
+              <th scope="col">Fecha de pago</th>
+              <th scope="col">N.º de pago</th>
+              <th scope="col" className={styles.amount}>Importe</th>
+              <th scope="col">Días de atraso</th>
+              <th scope="col">Asesor</th>
             </tr>
           }
         >
-          {payments.map(payment => (
-            <tr key={payment.id}>
-              <td>
-                <span className={tableStyles.cellMain}>{payment.clientName}</span>
-                <span className={tableStyles.cellMuted}>
-                  {payment.creditId} · {payment.id}
-                </span>
-              </td>
-              <td data-label="Fecha" className={tableStyles.numeric}>
-                {formatShortDate(payment.date)}
-              </td>
-              <td data-label="Importe" className={tableStyles.numeric}>
-                <span className={tableStyles.cellMain}>{formatCurrency(payment.amount)}</span>
-              </td>
-              <td data-label="Método">{payment.method}</td>
-            </tr>
-          ))}
+          {visibleMovements.map(({ payment, advisor: paymentAdvisor }) => {
+            const timing = getPaymentTiming(payment);
+            const timingText = timing.daysLate === null
+              ? timing.label
+              : `${timing.daysLate} · ${timing.label}`;
+
+            return (
+              <tr key={payment.id}>
+                <td>
+                  <span className={tableStyles.cellMain}>{payment.clientName}</span>
+                  <span className={tableStyles.cellMuted}>
+                    {payment.creditId} · {payment.id}
+                  </span>
+                </td>
+                <td data-label="Fecha de pago" className={tableStyles.numeric}>
+                  <time dateTime={payment.date}>{formatMediumDate(payment.date)}</time>
+                </td>
+                <td data-label="N.º de pago" className={tableStyles.numeric}>
+                  {payment.installmentNumber !== undefined ? `#${payment.installmentNumber}` : '—'}
+                </td>
+                <td data-label="Importe" className={classNames(tableStyles.numeric, styles.amount)}>
+                  <span className={tableStyles.cellMain}>{formatCurrency(payment.amount)}</span>
+                </td>
+                <td data-label="Días de atraso">
+                  <BadgeCommon tone={TIMING_TONES[timing.timing]} className={styles.timingBadge}>
+                    {timingText}
+                  </BadgeCommon>
+                </td>
+                <td data-label="Asesor">{paymentAdvisor ?? 'Sin asignar'}</td>
+              </tr>
+            );
+          })}
         </TableCommon>
       </PanelCommon>
     </>
