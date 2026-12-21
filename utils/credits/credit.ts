@@ -118,7 +118,7 @@ export function normalizeCurp(value: string): string {
 }
 
 const CURP_ALPHABET = '0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
-const CURP_PATTERN = /^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/;
+export const CURP_PATTERN = /^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/;
 
 /** Official CURP check digit computed from the first 17 characters. */
 export function getCurpCheckDigit(value: string): string | null {

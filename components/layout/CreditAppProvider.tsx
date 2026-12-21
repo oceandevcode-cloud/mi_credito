@@ -16,12 +16,13 @@ import {
   getNextPaymentNumber,
   getPendingAmount,
   isBusinessDay,
-  isValidCurp,
-  isValidPhone,
-  isValidPostalCode,
   nextPaymentDate,
-  normalizeCurp,
 } from '@/utils/credits/credit';
+import {
+  getFirstPromoterError,
+  normalizePromoterDraft,
+  validatePromoterForm,
+} from '@/utils/promoters/promoterValidation';
 
 interface CreditAppProviderProps {
   children: ReactNode;
@@ -73,56 +74,20 @@ export function CreditAppProvider({ children }: CreditAppProviderProps) {
       return false;
     }
 
-    const name = input.name.trim();
-    if (!name) {
-      showError('Escribe el nombre completo del ejecutivo.');
+    const errors = validatePromoterForm(input, DEMO_TODAY);
+    const firstError = getFirstPromoterError(errors);
+    if (firstError) {
+      showError(firstError);
       return false;
     }
 
-    if (!input.birthDate) {
-      showError('Selecciona la fecha de nacimiento.');
-      return false;
-    }
-
-    const curp = normalizeCurp(input.curp);
-    if (!isValidCurp(curp)) {
-      showError('Ingresa una CURP válida de 18 caracteres.');
-      return false;
-    }
-
-    const phone = input.phone.trim();
-    if (!isValidPhone(phone)) {
-      showError('Ingresa un teléfono de 10 dígitos.');
-      return false;
-    }
-
-    const street = input.street.trim();
-    const neighborhood = input.neighborhood.trim();
-    const municipality = input.municipality.trim();
-    if (!street || !neighborhood || !municipality) {
-      showError('Completa la calle, la colonia y el municipio.');
-      return false;
-    }
-
-    const postalCode = input.postalCode.trim();
-    if (!isValidPostalCode(postalCode)) {
-      showError('Ingresa un código postal de 5 dígitos.');
-      return false;
-    }
-
+    const draft = normalizePromoterDraft(input);
     const promoter: Promoter = {
       id: `PR-${String(store.promoters.length + 1).padStart(3, '0')}`,
-      name,
-      birthDate: input.birthDate,
-      curp,
-      phone,
-      street,
-      neighborhood,
-      municipality,
-      postalCode,
+      ...draft,
     };
     dispatch({ type: 'promoter/created', payload: promoter });
-    showNotice(`Ejecutivo ${name} registrado correctamente.`, 'success');
+    showNotice(`Ejecutivo ${draft.name} registrado correctamente.`, 'success', '/promoters');
     return true;
   }
 
