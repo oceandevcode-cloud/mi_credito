@@ -1,10 +1,15 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { PromotersView } from '@/components/promoters/PromotersView';
 
 export const metadata: Metadata = {
-  title: 'Alta de ejecutivos',
+  title: 'Ejecutivos',
 };
 
 export default function PromotersPage() {
-  return <PromotersView />;
+  return (
+    <Suspense fallback={null}>
+      <PromotersView />
+    </Suspense>
+  );
 }

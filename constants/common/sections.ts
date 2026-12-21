@@ -31,7 +31,7 @@ const SECTION_CONFIG: Record<SectionKey, SectionConfig> = {
   promoters: {
     path: '/promoters',
     icon: 'promoters',
-    label: () => 'Alta de ejecutivos',
+    label: () => 'Ejecutivos',
   },
   products: {
     path: '/products',

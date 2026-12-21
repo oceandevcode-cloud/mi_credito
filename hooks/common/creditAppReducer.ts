@@ -1,6 +1,7 @@
 import type { Credit, Payment, Promoter } from '@/types/credit';
 import { SAMPLE_CREDITS } from '@/data/sampleCredits';
 import { SAMPLE_PAYMENTS } from '@/data/samplePayments';
+import { SAMPLE_PROMOTERS } from '@/data/samplePromoters';
 
 export interface CreditAppStore {
   clients: Credit[];
@@ -26,7 +27,7 @@ export type CreditAppAction =
 export const initialCreditAppStore: CreditAppStore = {
   clients: SAMPLE_CREDITS,
   payments: SAMPLE_PAYMENTS,
-  promoters: [],
+  promoters: SAMPLE_PROMOTERS,
 };
 
 /** Pure reducer: due dates, balances and ids are calculated by the caller. */
