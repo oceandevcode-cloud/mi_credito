@@ -9,7 +9,6 @@
   flex-direction: column;
   gap: 4px;
   width: 100%;
-  max-width: 940px;
   margin-inline: auto;
 }
 
@@ -40,7 +39,32 @@
 }
 
 .panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: calc(100dvh - 132px);
   overflow: hidden;
+}
+
+.panel > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.panel form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.panel form > .steps,
+.panel form > section {
+  flex: 0 0 auto;
+}
+
+.stickyActions {
+  margin-top: auto;
 }
 
 .steps {
@@ -217,6 +241,10 @@
 
   .page {
     margin-bottom: -32px;
+  }
+
+  .panel {
+    min-height: calc(100dvh - 158px);
   }
 
   .panel :is(input, select) {

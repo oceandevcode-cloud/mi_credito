@@ -52,6 +52,6 @@ export function FormNoteCommon({ children }: { children: ReactNode }) {
   return <p className={styles.note}>{children}</p>;
 }
 
-export function FormActionsCommon({ children }: { children: ReactNode }) {
-  return <div className={styles.actions}>{children}</div>;
+export function FormActionsCommon({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={classNames(styles.actions, className)}>{children}</div>;
 }

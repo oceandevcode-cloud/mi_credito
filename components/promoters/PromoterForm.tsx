@@ -196,10 +196,10 @@ export function PromoterForm() {
             </FormSectionCommon>
           )}
 
-          <FormActionsCommon>
+          <FormActionsCommon className={styles.stickyActions}>
             {step > 1 && <ButtonCommon type="button" variant="ghost" size="small" onClick={() => setStep((step - 1) as Step)}>Regresar</ButtonCommon>}
             {step < 3 ? (
-              <ButtonCommon type="button" variant="primary" size="large" onClick={handleContinue}>Continuar</ButtonCommon>
+              <ButtonCommon type="button" variant="primary" size="large" disabled={!stepValid(step)} onClick={handleContinue}>Continuar</ButtonCommon>
             ) : (
               <>
                 <p className={styles.submitHint} id="promoter-submit-hint" aria-live="polite" data-ready={isValid}>
