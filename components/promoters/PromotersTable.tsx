@@ -15,9 +15,12 @@ interface PromotersTableProps {
   totalCount: number;
   searchQuery: string;
   onSearchChange: (value: string) => void;
-  municipalityFilter: string;
-  municipalities: string[];
-  onMunicipalityChange: (value: string) => void;
+  branchFilter: string;
+  branches: string[];
+  onBranchChange: (value: string) => void;
+  productFilter: string;
+  products: string[];
+  onProductChange: (value: string) => void;
 }
 
 export function PromotersTable({
@@ -25,9 +28,12 @@ export function PromotersTable({
   totalCount,
   searchQuery,
   onSearchChange,
-  municipalityFilter,
-  municipalities,
-  onMunicipalityChange,
+  branchFilter,
+  branches,
+  onBranchChange,
+  productFilter,
+  products,
+  onProductChange,
 }: PromotersTableProps) {
   return (
     <PanelCommon aria-label="Ejecutivos" className={styles.managerPanel}>
@@ -35,9 +41,6 @@ export function PromotersTable({
         <div>
           <p className={styles.directoryKicker}>Directorio</p>
           <h2 className={styles.directoryTitle}>Ejecutivos</h2>
-          <p className={styles.directoryDescription}>
-            Consulta al equipo y registra nuevos ejecutivos.
-          </p>
         </div>
         <div className={styles.directoryCount} aria-label={`${promoters.length} ejecutivos visibles`}>
           <strong>{promoters.length}</strong>
@@ -53,12 +56,20 @@ export function PromotersTable({
           className={styles.search}
         />
         <PortfolioSelectFilter
-          name="municipio"
-          label="Municipio"
-          value={municipalityFilter}
-          onChange={onMunicipalityChange}
+          name="sucursal"
+          label="Sucursal"
+          value={branchFilter}
+          onChange={onBranchChange}
         >
-          {municipalities.map(municipality => <option key={municipality}>{municipality}</option>)}
+          {branches.map(branch => <option key={branch}>{branch}</option>)}
+        </PortfolioSelectFilter>
+        <PortfolioSelectFilter
+          name="producto"
+          label="Producto"
+          value={productFilter}
+          onChange={onProductChange}
+        >
+          {products.map(product => <option key={product}>{product}</option>)}
         </PortfolioSelectFilter>
         <ButtonLinkCommon
           href="/promoters/nuevo"
@@ -75,14 +86,16 @@ export function PromotersTable({
         scrollable
         className={styles.managerTable}
         isEmpty={promoters.length === 0}
-        emptyMessage="No hay ejecutivos que coincidan con la búsqueda o el filtro."
+        emptyMessage="No hay ejecutivos que coincidan con la búsqueda o los filtros."
         footer={`Mostrando ${promoters.length} de ${totalCount} ${totalCount === 1 ? 'ejecutivo' : 'ejecutivos'}`}
         header={
           <tr>
             <th scope="col">Ejecutivo</th>
             <th scope="col">CURP</th>
             <th scope="col">Teléfono</th>
-            <th scope="col">Domicilio</th>
+            <th scope="col">Sucursal</th>
+            <th scope="col">Producto</th>
+            <th scope="col" className={styles.addressColumn}>Domicilio</th>
           </tr>
         }
       >
@@ -101,7 +114,9 @@ export function PromotersTable({
             </td>
             <td data-label="CURP" className={styles.curp}>{promoter.curp}</td>
             <td data-label="Teléfono" className={styles.numeric}>{promoter.phone}</td>
-            <td data-label="Domicilio" className={styles.address}>
+            <td data-label="Sucursal">{promoter.branch ?? 'Sin asignar'}</td>
+            <td data-label="Producto">{promoter.product ?? 'Sin asignar'}</td>
+            <td data-label="Domicilio" className={`${styles.address} ${styles.addressColumn}`}>
               {promoter.street}, {promoter.neighborhood}, {promoter.municipality} · C.P. {promoter.postalCode}
             </td>
           </tr>

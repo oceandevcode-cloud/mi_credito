@@ -43,6 +43,95 @@
   overflow: hidden;
 }
 
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 var(--space-4);
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.step[aria-current='step'] {
+  color: var(--color-ink);
+}
+
+.step:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.step:focus-visible {
+  outline: 2px solid var(--color-leaf);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+.stepNumber {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-surface-muted);
+  color: var(--color-muted);
+  font-size: 11.5px;
+  font-weight: 750;
+}
+
+.step[aria-current='step'] .stepNumber {
+  background: var(--color-forest);
+  color: var(--color-maize);
+}
+
+.stepTrack {
+  flex: 1;
+  min-width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-line-strong);
+  overflow: hidden;
+}
+
+.stepProgress {
+  display: block;
+  width: 50%;
+  height: 100%;
+  background: var(--color-leaf);
+  transition: width 180ms ease;
+}
+
+.stepProgress[data-step='2'] {
+  width: 100%;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* FormGridCommon columns={6}: 12-col-like spans with less markup. */
 .cell {
   min-width: 0;
@@ -83,16 +172,54 @@
 
 @media (max-width: 720px) {
   .heading {
-    margin: 0 0 10px;
+    margin: 0 0 8px;
   }
 
   .title {
     font-size: 24px;
   }
 
+  .steps {
+    gap: 8px;
+    margin-bottom: var(--space-3);
+  }
+
+  .step {
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .stepNumber {
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+  }
+
+  .page {
+    margin-bottom: -32px;
+  }
+
+  .panel :is(input, select) {
+    min-height: 44px;
+  }
+
   .span2,
   .span3,
   .span4 {
     grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 360px) {
+  .title {
+    font-size: 22px;
+  }
+
+  .steps {
+    margin-bottom: 10px;
+  }
+
+  .panel form {
+    padding: 13px;
   }
 }

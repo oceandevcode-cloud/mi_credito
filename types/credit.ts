@@ -67,6 +67,10 @@ export interface Promoter {
   neighborhood: string;
   municipality: string;
   postalCode: string;
+  /** Branch the executive reports to; drives the directory filter. */
+  branch?: string;
+  /** Product the executive mainly places; drives the directory filter. */
+  product?: string;
 }
 
 export interface PromoterDraft {

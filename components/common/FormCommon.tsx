@@ -1,4 +1,4 @@
-import type { FormHTMLAttributes, ReactNode } from 'react';
+import type { FormHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
 import { classNames } from '@/utils/common/classNames';
 import styles from '@/components/common/FormCommon.module.css';
 
@@ -11,6 +11,14 @@ export function FormCommon({ children, className, ...formProps }: FormCommonProp
     <form className={classNames(styles.form, className)} {...formProps}>
       {children}
     </form>
+  );
+}
+
+export function FormSectionCommon({ children, className, ...sectionProps }: HTMLAttributes<HTMLElement> & { children: ReactNode }) {
+  return (
+    <section className={classNames(styles.section, className)} {...sectionProps}>
+      {children}
+    </section>
   );
 }
 

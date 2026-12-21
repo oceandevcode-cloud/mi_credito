@@ -15,6 +15,8 @@ export const SAMPLE_PROMOTERS: Promoter[] = [
     neighborhood: 'Centro',
     municipality: 'Minatitlán',
     postalCode: '96700',
+    branch: 'Choapas',
+    product: 'Semanal',
   },
   {
     id: 'PR-002',
@@ -26,6 +28,8 @@ export const SAMPLE_PROMOTERS: Promoter[] = [
     neighborhood: 'La Piña',
     municipality: 'Agua Dulce',
     postalCode: '96600',
+    branch: 'Agua Dulce',
+    product: 'Diario',
   },
   {
     id: 'PR-003',
@@ -37,6 +41,8 @@ export const SAMPLE_PROMOTERS: Promoter[] = [
     neighborhood: 'Petrolera',
     municipality: 'Coatzacoalcos',
     postalCode: '96400',
+    branch: 'Choapas',
+    product: 'Bisemanal',
   },
   {
     id: 'PR-004',
@@ -48,5 +54,7 @@ export const SAMPLE_PROMOTERS: Promoter[] = [
     neighborhood: 'Obrera',
     municipality: 'Minatitlán',
     postalCode: '96760',
+    branch: 'Agua Dulce',
+    product: 'Semanal',
   },
 ];

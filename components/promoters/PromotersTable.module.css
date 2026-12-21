@@ -11,7 +11,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px 20px 12px;
+  padding: 14px 20px 12px;
   border-bottom: 1px solid var(--color-line);
   background: linear-gradient(105deg, var(--color-forest) 0 48%, var(--color-forest-soft) 100%);
   color: #ffffff;
@@ -34,12 +34,6 @@
   font-weight: 750;
   letter-spacing: -0.02em;
   line-height: 1.05;
-}
-
-.directoryDescription {
-  margin-top: 4px;
-  color: #c9ddd3;
-  font-size: 12.5px;
 }
 
 .directoryCount {
@@ -67,7 +61,7 @@
 .toolbar {
   display: grid;
   flex: 0 0 auto;
-  grid-template-columns: minmax(200px, 1.5fr) minmax(170px, 1fr) auto;
+  grid-template-columns: minmax(200px, 1.5fr) minmax(140px, 1fr) minmax(140px, 1fr) auto;
   gap: var(--space-2);
   padding: 10px 12px;
   background: var(--color-surface-muted);
@@ -202,12 +196,30 @@
 }
 
 @media (min-width: 721px) and (max-width: 1160px) {
+  .addressColumn {
+    display: none;
+  }
+
+  .managerTable :is(th, td) {
+    padding-inline: var(--space-1);
+  }
+
   .managerTable :is(th, td):first-child {
     padding-inline-start: var(--space-3);
   }
 
   .managerTable :is(th, td):last-child {
     padding-inline-end: var(--space-3);
+  }
+}
+
+@media (max-width: 1160px) {
+  .toolbar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .toolbar .search {
+    grid-column: 1 / -1;
   }
 }
 
@@ -218,10 +230,6 @@
 
   .directoryTitle {
     font-size: 20px;
-  }
-
-  .directoryDescription {
-    max-width: 28ch;
   }
 
   .directoryCount {

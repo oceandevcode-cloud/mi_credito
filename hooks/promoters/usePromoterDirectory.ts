@@ -9,7 +9,7 @@ import {
 } from '@/utils/promoters/promoterDirectory';
 
 /**
- * Keeps the executives directory search and filter in the URL, mirroring the
+ * Keeps the executives directory search and filters in the URL, mirroring the
  * clients directory hook so state survives navigation.
  */
 export function usePromoterDirectory() {
@@ -41,6 +41,7 @@ export function usePromoterDirectory() {
   return {
     filters,
     setQuery: useCallback((query: string) => update({ query }), [update]),
-    setMunicipality: useCallback((municipality: string) => update({ municipality }), [update]),
+    setBranch: useCallback((branch: string) => update({ branch }), [update]),
+    setProduct: useCallback((product: string) => update({ product }), [update]),
   };
 }

@@ -20,18 +20,20 @@ function promoter(id: string, overrides: Partial<Promoter> = {}): Promoter {
     neighborhood: 'Centro',
     municipality: 'Minatitlán',
     postalCode: '96700',
+    branch: 'Choapas',
+    product: 'Semanal',
     ...overrides,
   };
 }
 
 const PROMOTERS = [
-  promoter('PR-001', { name: 'Ana Ruiz', municipality: 'Minatitlán', curp: 'RUMA900314MVZZRN05' }),
-  promoter('PR-002', { name: 'Luis Vega', municipality: 'Agua Dulce', phone: '9232345678', curp: 'VEGL850622HVZGRS09' }),
-  promoter('PR-003', { name: 'Mariana Solís', municipality: 'Coatzacoalcos', phone: '9223456789' }),
+  promoter('PR-001', { name: 'Ana Ruiz', branch: 'Choapas', product: 'Semanal' }),
+  promoter('PR-002', { name: 'Luis Vega', branch: 'Agua Dulce', product: 'Diario', phone: '9232345678', curp: 'VEGL850622HVZGRS09', municipality: 'Agua Dulce' }),
+  promoter('PR-003', { name: 'Mariana Solís', branch: 'Choapas', product: 'Bisemanal', phone: '9223456789', municipality: 'Coatzacoalcos' }),
 ];
 
 test('promoter filters round-trip through the URL query and drop unknown keys', () => {
-  const filters = { query: 'Ana', municipality: 'Minatitlán' };
+  const filters = { query: 'Ana', branch: 'Choapas', product: 'Semanal' };
   const search = buildPromoterSearch(filters);
   const params = new URLSearchParams(search);
 
@@ -40,18 +42,22 @@ test('promoter filters round-trip through the URL query and drop unknown keys', 
   assert.deepEqual(parsePromoterFilters(new URLSearchParams('?otro=1')), EMPTY_PROMOTER_FILTERS);
 });
 
-test('promoter filter options list unique sorted municipalities', () => {
-  assert.deepEqual(getPromoterFilterOptions(PROMOTERS).municipalities, ['Agua Dulce', 'Coatzacoalcos', 'Minatitlán']);
-  assert.deepEqual(getPromoterFilterOptions([]).municipalities, []);
+test('promoter filter options list unique sorted branches and products', () => {
+  assert.deepEqual(getPromoterFilterOptions(PROMOTERS), {
+    branches: ['Agua Dulce', 'Choapas'],
+    products: ['Bisemanal', 'Diario', 'Semanal'],
+  });
+  assert.deepEqual(getPromoterFilterOptions([]), { branches: [], products: [] });
 });
 
-test('filtering matches name, folio, CURP or phone and applies the municipality filter', () => {
+test('filtering matches name, folio, CURP or phone and applies branch and product filters', () => {
   assert.deepEqual(filterPromoters(PROMOTERS, EMPTY_PROMOTER_FILTERS).map(item => item.id), ['PR-001', 'PR-002', 'PR-003']);
-  assert.deepEqual(filterPromoters(PROMOTERS, { query: 'luis', municipality: '' }).map(item => item.id), ['PR-002']);
-  assert.deepEqual(filterPromoters(PROMOTERS, { query: 'PR-003', municipality: '' }).map(item => item.id), ['PR-003']);
-  assert.deepEqual(filterPromoters(PROMOTERS, { query: 'vegl', municipality: '' }).map(item => item.id), ['PR-002']);
-  assert.deepEqual(filterPromoters(PROMOTERS, { query: '9223', municipality: '' }).map(item => item.id), ['PR-003']);
-  assert.deepEqual(filterPromoters(PROMOTERS, { query: 'minatitlán', municipality: '' }).map(item => item.id), ['PR-001']);
-  assert.deepEqual(filterPromoters(PROMOTERS, { query: '', municipality: 'Agua Dulce' }).map(item => item.id), ['PR-002']);
-  assert.deepEqual(filterPromoters(PROMOTERS, { query: 'ana', municipality: 'Agua Dulce' }), []);
+  assert.deepEqual(filterPromoters(PROMOTERS, { query: 'luis', branch: '', product: '' }).map(item => item.id), ['PR-002']);
+  assert.deepEqual(filterPromoters(PROMOTERS, { query: 'PR-003', branch: '', product: '' }).map(item => item.id), ['PR-003']);
+  assert.deepEqual(filterPromoters(PROMOTERS, { query: 'vegl', branch: '', product: '' }).map(item => item.id), ['PR-002']);
+  assert.deepEqual(filterPromoters(PROMOTERS, { query: '9223', branch: '', product: '' }).map(item => item.id), ['PR-003']);
+  assert.deepEqual(filterPromoters(PROMOTERS, { query: 'minatitlán', branch: '', product: '' }).map(item => item.id), ['PR-001']);
+  assert.deepEqual(filterPromoters(PROMOTERS, { query: '', branch: 'Agua Dulce', product: '' }).map(item => item.id), ['PR-002']);
+  assert.deepEqual(filterPromoters(PROMOTERS, { query: '', branch: '', product: 'Bisemanal' }).map(item => item.id), ['PR-003']);
+  assert.deepEqual(filterPromoters(PROMOTERS, { query: '', branch: 'Choapas', product: 'Diario' }), []);
 });
