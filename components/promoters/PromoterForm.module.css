@@ -1,0 +1,98 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.frame {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  max-width: 940px;
+  margin-inline: auto;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline-start: -12px;
+}
+
+.back {
+  min-height: 44px;
+}
+
+.heading {
+  margin: 2px 0 12px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.4vw, 32px);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.panel {
+  overflow: hidden;
+}
+
+/* FormGridCommon columns={6}: 12-col-like spans with less markup. */
+.cell {
+  min-width: 0;
+}
+
+.span2 {
+  grid-column: span 2;
+}
+
+.span3 {
+  grid-column: span 3;
+}
+
+.span4 {
+  grid-column: span 4;
+}
+
+.submitHint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12.5px;
+  font-weight: 550;
+  line-height: 1.4;
+}
+
+.submitHint[data-ready='true'] {
+  color: var(--color-leaf-strong);
+  font-weight: 650;
+}
+
+.submitHintIcon {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+@media (max-width: 720px) {
+  .heading {
+    margin: 0 0 10px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .span2,
+  .span3,
+  .span4 {
+    grid-column: 1 / -1;
+  }
+}
