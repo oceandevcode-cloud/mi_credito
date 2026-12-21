@@ -8,18 +8,16 @@ export function NewPromoterView() {
   return (
     <div className={styles.page}>
       <div className={styles.frame}>
-        <div className={styles.topBar}>
+        <header className={styles.heading}>
           <ButtonLinkCommon
             href="/promoters"
             variant="ghost"
-            size="small"
+            size="default"
             icon="arrowLeft"
             className={styles.back}
           >
             Regresar
           </ButtonLinkCommon>
-        </div>
-        <header className={styles.heading}>
           <h1 className={styles.title}>Nuevo ejecutivo</h1>
         </header>
         <PromoterForm />

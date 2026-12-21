@@ -197,16 +197,16 @@ export function PromoterForm() {
           )}
 
           <FormActionsCommon className={styles.stickyActions}>
-            {step > 1 && <ButtonCommon type="button" variant="ghost" size="small" onClick={() => setStep((step - 1) as Step)}>Regresar</ButtonCommon>}
+            {step > 1 && <ButtonCommon type="button" variant="ghost" size="small" icon="arrowLeft" className={styles.backStepButton} onClick={() => setStep((step - 1) as Step)}>Regresar</ButtonCommon>}
             {step < 3 ? (
-              <ButtonCommon type="button" variant="primary" size="large" disabled={!stepValid(step)} onClick={handleContinue}>Continuar</ButtonCommon>
+              <ButtonCommon type="button" variant="primary" size="large" className={styles.continueButton} disabled={!stepValid(step)} onClick={handleContinue}>Continuar</ButtonCommon>
             ) : (
               <>
                 <p className={styles.submitHint} id="promoter-submit-hint" aria-live="polite" data-ready={isValid}>
                   {isValid && <IconCommon name="check" size={15} className={styles.submitHintIcon} />}
                   {submitHint}
                 </p>
-                <ButtonCommon type="submit" variant="primary" size="large" disabled={!isValid} aria-describedby="promoter-submit-hint">Registrar ejecutivo</ButtonCommon>
+                <ButtonCommon type="submit" variant="primary" size="large" className={styles.continueButton} disabled={!isValid} aria-describedby="promoter-submit-hint">Registrar ejecutivo</ButtonCommon>
               </>
             )}
           </FormActionsCommon>

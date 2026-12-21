@@ -24,6 +24,9 @@
 }
 
 .heading {
+  display: flex;
+  align-items: center;
+  gap: 24px;
   margin: 2px 0 12px;
 }
 
@@ -36,6 +39,10 @@
   line-height: 1.1;
   color: var(--color-ink);
   text-wrap: balance;
+}
+
+.back {
+  flex: 0 0 auto;
 }
 
 .panel {
@@ -64,7 +71,31 @@
 }
 
 .stickyActions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
   margin-top: auto;
+}
+
+.stickyActions > * {
+  width: auto;
+}
+
+.backStepButton {
+  grid-column: 1;
+  justify-self: start;
+  min-height: 42px;
+  width: auto !important;
+}
+
+.continueButton {
+  grid-column: 1 / -1;
+  width: 100% !important;
+}
+
+.stickyActions .submitHint {
+  grid-column: 1 / -1;
 }
 
 .steps {
@@ -204,11 +235,16 @@
 
 @media (max-width: 720px) {
   .heading {
+    gap: 12px;
     margin: 0 0 8px;
   }
 
   .title {
     font-size: 24px;
+  }
+
+  .back {
+    padding-inline: 0;
   }
 
   .steps {
