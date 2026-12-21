@@ -18,15 +18,14 @@
 .detailSearchForm {
   position: relative;
   display: block;
-  flex: 0 1 340px;
-  width: min(100%, 340px);
+  flex: 1 1 320px;
   min-width: 0;
-  max-width: 340px;
 }
 
 .detailSearch {
   width: 100%;
-  min-height: 44px;
+  min-height: 46px;
+  border-radius: var(--radius-md);
 }
 
 .searchPanel {
@@ -52,6 +51,12 @@
   padding: 8px;
   border-bottom: 1px solid var(--color-line);
   background: var(--color-surface-muted);
+}
+
+@media (min-width: 721px) {
+  .searchFilters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .searchFilter {
@@ -190,6 +195,34 @@
 .searchResult > :last-child {
   grid-column: 3;
   grid-row: 1;
+}
+
+@media (min-width: 1200px) {
+  .searchResult {
+    grid-template-columns: 34px minmax(0, 1.1fr) minmax(0, 0.9fr) auto;
+    column-gap: 12px;
+  }
+
+  .searchResultInitials,
+  .searchResultInfo,
+  .searchResultMeta,
+  .searchResult > :last-child {
+    grid-row: 1;
+  }
+
+  .searchResultInfo {
+    grid-column: 2;
+  }
+
+  .searchResultMeta {
+    grid-column: 3;
+    align-self: center;
+    flex-wrap: nowrap;
+  }
+
+  .searchResult > :last-child {
+    grid-column: 4;
+  }
 }
 
 .searchHint {
@@ -1091,9 +1124,8 @@
 
   .detailSearchForm {
     order: 3;
-    flex-basis: 100%;
+    flex: 1 1 100%;
     width: 100%;
-    max-width: none;
   }
 
   .topBar .back {
