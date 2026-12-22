@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
@@ -41,12 +42,25 @@ export function Sidebar({ navigationItems, isMenuOpen, onToggleMenu, onCloseMenu
   return (
     <aside className={styles.sidebar}>
       <div className={styles.header}>
-        <Link href="/" className={styles.brand} onClick={onCloseMenu}>
-          <span className={styles.brandMark}>
-            <IconCommon name="logo" size={20} />
-          </span>
-          <span className={styles.brandName}>
-            micrédito<span className={styles.brandDot}>.</span>
+        <Link href="/" className={styles.brand} aria-label="Mi Crédito, ir a Cartera general" onClick={onCloseMenu}>
+          <Image
+            src="/brand/logo-mi-credito.png"
+            alt="Mi Crédito, crecemos juntos"
+            width={320}
+            height={510}
+            priority
+            className={styles.brandLogo}
+          />
+          <span className={styles.brandCompact} aria-hidden="true">
+            <Image
+              src="/brand/logo-mi-credito-mark.png"
+              alt=""
+              width={160}
+              height={158}
+              priority
+              className={styles.brandMark}
+            />
+            <span className={styles.brandCompactName}>Mi Crédito</span>
           </span>
         </Link>
         <button
