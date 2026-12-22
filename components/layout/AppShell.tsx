@@ -32,9 +32,10 @@ export function AppShell({ children }: AppShellProps) {
   const visibleSections = getVisibleSections(role);
   const fullHeightSection =
     sectionKey === 'payments' || (roleId === 'manager' && sectionKey === 'portfolio');
+  const isManagerPortfolio = roleId === 'manager' && sectionKey === 'portfolio';
 
   return (
-    <div className={classNames(styles.shell, fullHeightSection && styles.viewportShell)}>
+    <div className={classNames(styles.shell, fullHeightSection && styles.viewportShell, isManagerPortfolio && styles.managerCanvas)}>
       <a href="#contenido" className={styles.skipLink}>
         Saltar al contenido
       </a>

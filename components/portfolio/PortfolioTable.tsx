@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import type { Credit, CreditStatusFilter } from '@/types/credit';
+import type { Credit, CreditStatus, CreditStatusFilter } from '@/types/credit';
+import type { IconName } from '@/types/icon';
 import { ButtonCommon } from '@/components/common/ButtonCommon';
+import { IconCommon } from '@/components/common/IconCommon';
 import { PanelCommon, PanelHeaderCommon } from '@/components/common/PanelCommon';
 import { PersonCellCommon } from '@/components/common/PersonCellCommon';
 import { SearchFieldCommon } from '@/components/common/SearchFieldCommon';
@@ -41,6 +43,27 @@ interface PortfolioTableProps {
   onCollect: (credit: Credit) => void;
 }
 
+function getStatusIcon(status: CreditStatus): IconName {
+  if (status === 'overdue') return 'alertCircle';
+  if (status === 'due') return 'clock';
+  return 'checkCircle';
+}
+
+function formatOverdueNote(status: CreditStatus, daysOverdue: number | null): string {
+  if (status === 'settled') return 'Sin adeudo';
+  const days = Math.max(0, daysOverdue ?? 0);
+  return `${days} ${days === 1 ? 'día' : 'días'} de atraso`;
+}
+
+function ManagerColumnLabel({ icon, children, end = false }: { icon: IconName; children: string; end?: boolean }) {
+  return (
+    <span className={classNames(styles.thInner, end && styles.thInnerEnd)}>
+      <IconCommon name={icon} size={15} />
+      {children}
+    </span>
+  );
+}
+
 export function PortfolioTable({
   credits,
   totalCount,
@@ -69,7 +92,7 @@ export function PortfolioTable({
       <div className={classNames(styles.toolbar, managerFilters && styles.managerToolbar)}>
         <SearchFieldCommon
           label="Buscar cliente o folio"
-          placeholder={managerFilters ? 'Cliente o folio…' : 'Buscar cliente o folio…'}
+          placeholder="Cliente o folio…"
           value={searchQuery}
           onChange={onSearchChange}
           className={managerFilters ? styles.managerSearch : undefined}
@@ -79,6 +102,7 @@ export function PortfolioTable({
           label="Estatus"
           value={statusFilter}
           onChange={value => onStatusChange(STATUS_OPTIONS.find(status => status === value) ?? '')}
+          className={managerFilters ? styles.managerFilter : undefined}
         >
           {STATUS_OPTIONS.map(status => (
             <option key={status} value={status}>
@@ -93,6 +117,7 @@ export function PortfolioTable({
               label="Ejecutivo"
               value={managerFilters.advisorFilter}
               onChange={managerFilters.setAdvisorFilter}
+              className={styles.managerFilter}
             >
               {managerFilters.advisors.map(advisor => <option key={advisor}>{advisor}</option>)}
             </PortfolioSelectFilter>
@@ -101,6 +126,7 @@ export function PortfolioTable({
               label="Sucursal"
               value={managerFilters.branchFilter}
               onChange={managerFilters.setBranchFilter}
+              className={styles.managerFilter}
             >
               {managerFilters.banks.map(bank => <option key={bank}>{bank}</option>)}
             </PortfolioSelectFilter>
@@ -115,95 +141,139 @@ export function PortfolioTable({
         isEmpty={credits.length === 0}
         emptyMessage="No hay créditos que coincidan con la búsqueda o el filtro."
         footer={`Mostrando ${credits.length} de ${totalCount} créditos`}
-        header={
+        header={managerFilters ? (
+          <tr>
+            <th scope="col"><ManagerColumnLabel icon="user">Cliente</ManagerColumnLabel></th>
+            <th scope="col"><ManagerColumnLabel icon="users">Asignación</ManagerColumnLabel></th>
+            <th scope="col"><ManagerColumnLabel icon="layers">Crédito</ManagerColumnLabel></th>
+            <th scope="col"><ManagerColumnLabel icon="calendar">Vigencia</ManagerColumnLabel></th>
+            <th scope="col"><ManagerColumnLabel icon="calendar">Próximo pago</ManagerColumnLabel></th>
+            <th scope="col"><ManagerColumnLabel icon="chart">Progreso</ManagerColumnLabel></th>
+            <th scope="col"><ManagerColumnLabel icon="shieldCheck">Estatus</ManagerColumnLabel></th>
+            <th scope="col" className={styles.balanceHead}><ManagerColumnLabel icon="coins" end>Saldo actual</ManagerColumnLabel></th>
+          </tr>
+        ) : (
           <tr>
             <th scope="col">Cliente</th>
-            {managerFilters && <th scope="col">Ejecutivo</th>}
-            {managerFilters && <th scope="col">Sucursal</th>}
             <th scope="col">Producto</th>
-            {managerFilters && <th scope="col">Plazo</th>}
-            {managerFilters && <th scope="col">Inicio / Fin</th>}
-            <th scope="col">
-              {managerFilters ? 'Fecha de pago' : 'Próximo pago'}
-            </th>
-            {managerFilters && <>
-              <th scope="col">N.º de pago</th>
-              <th scope="col">Días de atraso</th>
-            </>}
-            <th scope="col" className={managerFilters ? styles.amount : undefined}>{paymentLabel}</th>
-            <th scope="col" className={managerFilters ? styles.amount : undefined}>{balanceLabel}</th>
-            {!managerFilters && <th scope="col">Estado</th>}
-            {!managerFilters && <th scope="col">Acción</th>}
+            <th scope="col">Próximo pago</th>
+            <th scope="col" className={styles.amount}>{paymentLabel}</th>
+            <th scope="col" className={styles.amount}>{balanceLabel}</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acción</th>
           </tr>
-        }
+        )}
       >
         {credits.map(credit => {
           const status = getCreditStatus(credit, today);
           const hasPendingBalance = credit.balance > 0;
           const daysOverdue = getDaysOverdue(credit, today);
           const endDate = managerFilters ? getEndDate(credit) : null;
+          const pendingAmount = getPendingAmount(credit);
+          const term = credit.term;
+          const progress = term && credit.paymentNumber !== undefined
+            ? Math.min(100, Math.max(0, (credit.paymentNumber / term) * 100))
+            : null;
 
-          return (
-            <tr key={credit.id} data-overdue={managerFilters && status === 'overdue' ? true : undefined}>
-              <td>
-                {managerFilters ? (
+          if (managerFilters) {
+            return (
+              <tr
+                key={credit.id}
+                className={styles.managerRow}
+                data-overdue={status === 'overdue' ? true : undefined}
+                data-status={status}
+              >
+                <td className={classNames(styles.cell, styles.cellClient)} data-label="Cliente">
                   <button
                     type="button"
                     className={styles.rowButton}
                     aria-haspopup="dialog"
-                    title={STATUS_LABELS[status]}
+                    aria-label={`Ver detalle de ${credit.name}, folio ${credit.id}`}
                     onClick={() => setDetailId(credit.id)}
                   >
-                    <CreditStatusBadge status={status} variant="dot" className={styles.rowStatus} />
+                    <span className={styles.clientAvatar} aria-hidden="true">{credit.name.trim().charAt(0).toUpperCase()}</span>
                     <span className={styles.clientInfo}>
-                      <span className={tableStyles.cellMain}>{credit.name}</span>
-                      <small className={tableStyles.cellMuted}>{credit.id}</small>
+                      <span className={styles.clientName}>{credit.name}</span>
+                      <small className={styles.clientFolio}>{credit.id}</small>
                     </span>
                   </button>
-                ) : <PersonCellCommon name={credit.name} meta={credit.id} />}
-              </td>
-              {managerFilters && <td data-label="Ejecutivo">{credit.promoter ?? 'Sin asignar'}</td>}
-              {managerFilters && <td data-label="Sucursal">{credit.bank ?? 'Sin asignar'}</td>}
-              <td data-label="Producto">{credit.product}</td>
-              {managerFilters && (
-                <td data-label="Plazo" className={tableStyles.numeric}>
-                  {credit.term ?? '—'}
                 </td>
-              )}
-              {managerFilters && (
-                <td data-label="Inicio / Fin" className={classNames(tableStyles.numeric, styles.termDates)}>
-                  {credit.startDate ? <time dateTime={credit.startDate}>{formatNumericDate(credit.startDate)}</time> : <span>—</span>}
-                  <span className={styles.endDate}>
-                    {endDate ? (
-                      <>
-                        <span className={styles.dateArrow} aria-hidden="true">→</span>
-                        <time dateTime={endDate}>{formatNumericDate(endDate)}</time>
-                      </>
-                    ) : '—'}
+                <td className={classNames(styles.cell, styles.cellAssignment)} data-label="Asignación">
+                  <span className={styles.cellStrong}>{credit.promoter ?? 'Sin asignar'}</span>
+                  <span className={styles.cellMuted}>{credit.bank ?? 'Sin sucursal'}</span>
+                </td>
+                <td className={classNames(styles.cell, styles.cellProduct)} data-label="Crédito">
+                  <span className={styles.cellStrong}>{credit.product}</span>
+                  {term ? <span className={styles.cellMuted}>{term} pagos</span> : null}
+                </td>
+                <td className={classNames(styles.cell, styles.cellTerm)} data-label="Vigencia">
+                  <span className={styles.vigenciaStart}>
+                    {credit.startDate ? <time dateTime={credit.startDate}>{formatNumericDate(credit.startDate)}</time> : '—'}
+                  </span>
+                  <span className={styles.vigenciaEnd}>
+                    {endDate ? <time dateTime={endDate}>{formatNumericDate(endDate)}</time> : '—'}
                   </span>
                 </td>
-              )}
-              <td data-label={managerFilters ? 'Fecha de pago' : 'Próximo pago'} className={tableStyles.numeric}>
+                <td className={classNames(styles.cell, styles.cellNext)} data-label="Próximo pago">
+                  {hasPendingBalance && credit.dueDate ? (
+                    <>
+                      <span className={styles.cellStrong}>
+                        <time dateTime={credit.dueDate}>{formatShortDate(credit.dueDate)}</time>
+                      </span>
+                      <span className={styles.cellMuted}>{formatCurrency(pendingAmount)}</span>
+                    </>
+                  ) : <span className={styles.cellMuted}>Sin pagos</span>}
+                </td>
+                <td className={classNames(styles.cell, styles.cellProgress)} data-label="Progreso">
+                  {progress !== null ? (
+                    <>
+                      <span className={styles.progressText}>{credit.paymentNumber}/{term}</span>
+                      <span className={styles.progressTrack} aria-hidden="true">
+                        <span className={styles.progressFill} style={{ width: `${progress}%` }} />
+                      </span>
+                    </>
+                  ) : <span className={styles.cellMuted}>—</span>}
+                </td>
+                <td className={classNames(styles.cell, styles.cellStatus)} data-label="Estatus">
+                  <span className={styles.statusBlock}>
+                    <IconCommon name={getStatusIcon(status)} size={18} className={styles.statusIcon} />
+                    <span className={styles.statusCopy}>
+                      <span className={styles.statusLabel}>{STATUS_LABELS[status]}</span>
+                      <span className={styles.statusDetail}>{formatOverdueNote(status, daysOverdue)}</span>
+                    </span>
+                  </span>
+                </td>
+                <td className={classNames(styles.cell, styles.cellBalance)} data-label="Saldo actual">
+                  <span className={styles.balanceBlock}>
+                    <span className={styles.balanceValue}>{formatCurrency(credit.balance)}</span>
+                    <IconCommon name="chevronRight" size={17} className={styles.balanceChevron} />
+                  </span>
+                </td>
+              </tr>
+            );
+          }
+
+          return (
+            <tr key={credit.id}>
+              <td>
+                <PersonCellCommon name={credit.name} meta={credit.id} />
+              </td>
+              <td data-label="Producto">{credit.product}</td>
+              <td data-label="Próximo pago" className={tableStyles.numeric}>
                 {hasPendingBalance && credit.dueDate ? (
                   <time dateTime={credit.dueDate}>{formatShortDate(credit.dueDate)}</time>
                 ) : '—'}
               </td>
-              {managerFilters && <>
-                <td data-label="N.º de pago" className={tableStyles.numeric}>{credit.paymentNumber ?? '—'}</td>
-                <td data-label="Días de atraso" className={classNames(tableStyles.numeric, (daysOverdue ?? 0) > 0 && styles.overdue)}>
-                  {daysOverdue ?? '—'}
-                </td>
-              </>}
-              <td data-label={paymentLabel} className={classNames(tableStyles.numeric, managerFilters && styles.amount)}>
-                {formatCurrency(getPendingAmount(credit))}
+              <td data-label={paymentLabel} className={tableStyles.numeric}>
+                {formatCurrency(pendingAmount)}
               </td>
-              <td data-label={balanceLabel} className={classNames(tableStyles.numeric, managerFilters && styles.amount)}>
+              <td data-label={balanceLabel} className={tableStyles.numeric}>
                 <span className={tableStyles.cellMain}>{formatCurrency(credit.balance)}</span>
               </td>
-              {!managerFilters && <td data-label="Estado">
+              <td data-label="Estado">
                 <CreditStatusBadge status={status} />
-              </td>}
-              {!managerFilters && <td>
+              </td>
+              <td>
                 {hasPendingBalance && (
                   <ButtonCommon
                     variant="ghost"
@@ -216,7 +286,7 @@ export function PortfolioTable({
                     Cobrar
                   </ButtonCommon>
                 )}
-              </td>}
+              </td>
             </tr>
           );
         })}

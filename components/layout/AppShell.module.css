@@ -5,6 +5,10 @@
   background: var(--color-canvas);
 }
 
+.managerCanvas {
+  background: #f7f1e4;
+}
+
 .workspace {
   display: flex;
   flex-direction: column;

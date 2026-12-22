@@ -1,63 +1,108 @@
+import Image from 'next/image';
 import type { PortfolioSummary } from '@/utils/portfolio/summarizePortfolio';
 import { formatCurrency } from '@/utils/common/formatCurrency';
 import { IconCommon } from '@/components/common/IconCommon';
 import styles from '@/components/portfolio/PortfolioSummary.module.css';
 
+const RING_RADIUS = 46;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+function pluralize(count: number, singular: string, plural: string): string {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
 export function ManagerPortfolioSummary({ summary }: { summary: PortfolioSummary }) {
-  const healthyPercent = summary.totalBalance > 0 ? (summary.healthyBalance / summary.totalBalance) * 100 : 0;
-  const overduePercent = summary.totalBalance > 0 ? 100 - healthyPercent : 0;
-  const healthyShare = Math.round(healthyPercent);
   const activeCredits = summary.totalCredits - summary.settledCredits;
-  const healthGroups = [
-    {
-      label: 'Cartera sana',
-      balance: summary.healthyBalance,
-      credits: summary.healthyCredits,
-      percent: healthyPercent,
-      share: healthyShare,
-      className: styles.healthy,
-    },
-    {
-      label: 'Cartera en mora',
-      balance: summary.overdueBalance,
-      credits: summary.overdueCredits,
-      percent: overduePercent,
-      share: summary.totalBalance > 0 ? 100 - healthyShare : 0,
-      className: styles.overdue,
-    },
-  ];
+  const healthyRatio = summary.totalBalance > 0
+    ? Math.min(1, Math.max(0, summary.healthyBalance / summary.totalBalance))
+    : 0;
+  const healthyShare = Math.round(healthyRatio * 100);
+  const overdueShare = summary.totalBalance > 0 ? 100 - healthyShare : 0;
+  const healthyDash = RING_CIRCUMFERENCE * healthyRatio;
+  const overdueDash = RING_CIRCUMFERENCE - healthyDash;
 
   return (
     <section className={styles.summary} aria-label="Resumen de cartera">
-      <dl className={styles.totals}>
-        <div>
-          <dt className={styles.metricLabel}><IconCommon name="portfolio" size={15} /> Cartera total</dt>
-          <dd className={styles.amount}>{formatCurrency(summary.totalBalance)}</dd>
-          <dd className={styles.note}>{activeCredits} {activeCredits === 1 ? 'crédito activo' : 'créditos activos'}</dd>
+      <div className={styles.board}>
+        <Image
+          src="/brand/logo-mi-credito-mark.png"
+          alt=""
+          width={160}
+          height={158}
+          loading="eager"
+          className={styles.watermark}
+          aria-hidden="true"
+        />
+        <div className={styles.totalBlock}>
+          <p className={styles.metricLabel}>
+            <IconCommon name="wallet" size={19} />
+            Cartera total
+          </p>
+          <p className={styles.totalAmount}>{formatCurrency(summary.totalBalance)}</p>
+          <p className={styles.totalNote}>{pluralize(activeCredits, 'crédito activo', 'créditos activos')}</p>
         </div>
-        <div className={styles.pending}>
-          <dt className={styles.metricLabel}><IconCommon name="clock" size={15} /> Pagos pendientes</dt>
-          <dd className={styles.amount}>{formatCurrency(summary.amountDueNow)}</dd>
-          <dd className={styles.note}>Pagos del día</dd>
-        </div>
-      </dl>
-      <div className={styles.groups}>
-        {healthGroups.map(group => (
-          <dl key={group.label} className={group.className}>
-            <div>
-              <dt className={styles.metricLabel}><span className={styles.dot} aria-hidden="true" />{group.label}</dt>
-              <dd className={styles.amount}>{formatCurrency(group.balance)}</dd>
-              <dd className={styles.distribution}>
-                <span>{group.credits} {group.credits === 1 ? 'crédito' : 'créditos'}</span>
-                <span className={styles.share}>{group.share}%</span>
+
+        <div className={styles.health}>
+          <div
+            className={styles.ring}
+            role="img"
+            aria-label={`Calidad de cartera: ${healthyShare}% sana, ${overdueShare}% en mora`}
+          >
+            <svg viewBox="0 0 120 120" className={styles.ringSvg} aria-hidden="true" focusable="false">
+              <circle className={styles.ringTrack} cx="60" cy="60" r={RING_RADIUS} />
+              {overdueDash > 0.5 && (
+                <circle
+                  className={styles.ringOverdue}
+                  cx="60"
+                  cy="60"
+                  r={RING_RADIUS}
+                  strokeDasharray={`${overdueDash} ${RING_CIRCUMFERENCE - overdueDash}`}
+                />
+              )}
+              {healthyDash > 0.5 && (
+                <circle
+                  className={styles.ringHealthy}
+                  cx="60"
+                  cy="60"
+                  r={RING_RADIUS}
+                  strokeDasharray={`${healthyDash} ${RING_CIRCUMFERENCE - healthyDash}`}
+                  strokeDashoffset={-overdueDash}
+                />
+              )}
+            </svg>
+            <div className={styles.ringCenter}>
+              <strong>{healthyShare}%</strong>
+              <span>Calidad de cartera</span>
+            </div>
+          </div>
+
+          <dl className={styles.legend}>
+            <div className={styles.legendItem}>
+              <dt><span className={styles.dotHealthy} aria-hidden="true" />Cartera sana</dt>
+              <dd>
+                <strong>{formatCurrency(summary.healthyBalance)}</strong>
+                <span>{pluralize(summary.healthyCredits, 'crédito', 'créditos')}</span>
               </dd>
-              <dd className={styles.track} aria-hidden="true">
-                <span className={styles.fill} style={{ width: `${group.percent}%` }} />
+            </div>
+            <div className={styles.legendItem}>
+              <dt><span className={styles.dotOverdue} aria-hidden="true" />Cartera en mora</dt>
+              <dd>
+                <strong>{formatCurrency(summary.overdueBalance)}</strong>
+                <span>{pluralize(summary.overdueCredits, 'crédito', 'créditos')}</span>
               </dd>
             </div>
           </dl>
-        ))}
+        </div>
       </div>
+
+      <aside className={styles.pendingCard} aria-label="Pagos pendientes">
+        <p className={styles.pendingLabel}>
+          <IconCommon name="clock" size={19} className={styles.pendingIcon} />
+          Pagos pendientes
+        </p>
+        <p className={styles.pendingAmount}>{formatCurrency(summary.amountDueNow)}</p>
+        <p className={styles.pendingNote}>Cobranza del día</p>
+      </aside>
     </section>
   );
 }

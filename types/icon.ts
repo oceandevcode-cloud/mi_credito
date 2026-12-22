@@ -14,6 +14,17 @@ export type IconName =
   | 'menu'
   | 'close'
   | 'chevronDown'
+  | 'chevronRight'
+  | 'user'
+  | 'users'
   | 'clock'
   | 'alert'
-  | 'check';
+  | 'check'
+  | 'checkCircle'
+  | 'alertCircle'
+  | 'wallet'
+  | 'calendar'
+  | 'layers'
+  | 'chart'
+  | 'shieldCheck'
+  | 'coins';
