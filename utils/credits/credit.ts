@@ -1,4 +1,4 @@
-import type { Credit, CreditStatus } from '@/types/credit';
+import type { Credit, CreditStatus, Payment } from '@/types/credit';
 import type { RoleScope } from '@/types/roles';
 
 export function isBusinessDay(date: string, holidays: string[]): boolean {
@@ -45,9 +45,34 @@ export function getCreditTotal(credit: Pick<Credit, 'installment' | 'term'>): nu
 }
 
 export function getCreditStatus(credit: Credit, today: string): CreditStatus {
-  if (!credit.balance) return 'settled';
+  if (credit.pending || !credit.balance) return 'healthy';
   if (!credit.dueDate || credit.dueDate < today) return 'overdue';
-  return credit.dueDate === today ? 'due' : 'scheduled';
+  return 'healthy';
+}
+
+/** Amount needed to get out of mora; zero while the credit is healthy. */
+export function getRegularizationAmount(credit: Credit, today: string): number {
+  return getCreditStatus(credit, today) === 'overdue' ? getPendingAmount(credit) : 0;
+}
+
+/**
+ * Amount the client has already paid toward the installment still pending.
+ * A positive value is a partial payment (incomplete installment or abono while overdue).
+ */
+export function getPartialPaymentAmount(
+  credit: Pick<Credit, 'id' | 'balance' | 'paymentNumber' | 'pending'>,
+  payments: Payment[],
+): number {
+  if (credit.pending || credit.balance <= 0 || credit.paymentNumber === undefined) return 0;
+
+  const paid = payments.reduce(
+    (total, payment) =>
+      payment.creditId === credit.id && payment.installmentNumber === credit.paymentNumber
+        ? total + payment.amount
+        : total,
+    0,
+  );
+  return Math.round(paid * 100) / 100;
 }
 
 export function getPendingAmount(credit: Credit): number {

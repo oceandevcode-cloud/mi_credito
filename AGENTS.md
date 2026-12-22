@@ -167,7 +167,7 @@ tests/                        # unit tests
 - **Money:** `numeric(12,2)` in Postgres; once Supabase is wired use integer cents in TypeScript. The demo utilities work in MXN currency units rounded to cents (`Math.round(value * 100) / 100`). Format with `Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' })`.
 - **Installment:** principal × rate per thousand, rounded to cents.
 - **Due dates:** advance by the product interval and move to the next business day (Mon–Fri, skipping holidays).
-- **Status is derived, never stored:** `settled` (balance 0), `overdue` (due date < today), `due` (due date = today), `scheduled` (later).
+- **Status is derived, never stored:** `healthy` (Sano: balance 0, pending request, or due date today/later) and `overdue` (Mora: balance > 0 with due date before today). The amount to regularize is the pending installment for Mora and 0 for Sano; partial payments (incomplete installment or abono while in Mora) are derived from payments applied to the pending installment number.
 - **Requests:** pending requests have no due date; activation sets the first due date from `max(startDate, today)`.
 - **Payments:** pending amount for the next payment is `min(remainingInstallment ?? installment, balance)`; a payment never exceeds the balance.
 - **Validators:** CURP `^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$`, phone 10 digits, postal code 5 digits — validate on the server and mirror in DB constraints.

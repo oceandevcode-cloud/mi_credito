@@ -17,7 +17,7 @@ import { STATUS_LABELS, STATUS_OPTIONS } from '@/constants/credits/creditStatus'
 import { formatCurrency } from '@/utils/common/formatCurrency';
 import { formatLongDate, formatNumericDate, formatShortDate } from '@/utils/common/formatDate';
 import { classNames } from '@/utils/common/classNames';
-import { getCreditStatus, getDaysOverdue, getPendingAmount } from '@/utils/credits/credit';
+import { getCreditStatus, getDaysOverdue, getPendingAmount, getRegularizationAmount } from '@/utils/credits/credit';
 import styles from '@/components/portfolio/PortfolioTable.module.css';
 
 interface ManagerFilters {
@@ -35,6 +35,7 @@ interface PortfolioTableProps {
   today: string;
   managerFilters?: ManagerFilters;
   lastPaymentDates: ReadonlyMap<string, string>;
+  partialPayments: ReadonlyMap<string, number>;
   getEndDate: (credit: Credit) => string | null;
   searchQuery: string;
   statusFilter: CreditStatusFilter;
@@ -44,15 +45,28 @@ interface PortfolioTableProps {
 }
 
 function getStatusIcon(status: CreditStatus): IconName {
-  if (status === 'overdue') return 'alertCircle';
-  if (status === 'due') return 'clock';
-  return 'checkCircle';
+  return status === 'overdue' ? 'alertCircle' : 'checkCircle';
 }
 
-function formatOverdueNote(status: CreditStatus, daysOverdue: number | null): string {
-  if (status === 'settled') return 'Sin adeudo';
-  const days = Math.max(0, daysOverdue ?? 0);
-  return `${days} ${days === 1 ? 'día' : 'días'} de atraso`;
+function formatStatusNote(
+  credit: Credit,
+  status: CreditStatus,
+  today: string,
+  daysOverdue: number | null,
+): string {
+  if (status === 'overdue') {
+    const days = Math.max(1, daysOverdue ?? 0);
+    return `${days} ${days === 1 ? 'día' : 'días'} de atraso`;
+  }
+  if (!credit.balance) return 'Sin adeudo';
+  if (!credit.dueDate) return 'Al corriente';
+  if (credit.dueDate === today) return 'Vence hoy';
+
+  const days = Math.max(
+    1,
+    Math.round((Date.parse(`${credit.dueDate}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000),
+  );
+  return `En ${days} ${days === 1 ? 'día' : 'días'}`;
 }
 
 function ManagerColumnLabel({ icon, children, end = false }: { icon: IconName; children: string; end?: boolean }) {
@@ -70,6 +84,7 @@ export function PortfolioTable({
   today,
   managerFilters,
   lastPaymentDates,
+  partialPayments,
   getEndDate,
   searchQuery,
   statusFilter,
@@ -170,6 +185,8 @@ export function PortfolioTable({
           const daysOverdue = getDaysOverdue(credit, today);
           const endDate = managerFilters ? getEndDate(credit) : null;
           const pendingAmount = getPendingAmount(credit);
+          const regularizationAmount = getRegularizationAmount(credit, today);
+          const partialPaymentAmount = partialPayments.get(credit.id) ?? 0;
           const term = credit.term;
 
           if (managerFilters) {
@@ -222,21 +239,32 @@ export function PortfolioTable({
                   ) : <span className={styles.cellMuted}>Sin pagos</span>}
                 </td>
                 <td className={classNames(styles.cell, styles.cellProgress)} data-label="Pagos realizados">
-                  {credit.paymentNumber !== undefined ? (
-                    <>
-                      <span className={styles.cellStrong}>{credit.paymentNumber}</span>
-                      {hasPendingBalance && (status === 'overdue' || status === 'due') && (
-                        <span className={styles.regularizeAmount}>Regularizar {formatCurrency(pendingAmount)}</span>
-                      )}
-                    </>
-                  ) : <span className={styles.cellMuted}>—</span>}
+                  <span className={styles.cellStrong}>{credit.paymentNumber ?? '—'}</span>
+                  {partialPaymentAmount > 0 && (
+                    <span
+                      className={styles.partialAmount}
+                      title={`Pago parcial aplicado al pago pendiente: ${formatCurrency(partialPaymentAmount)}`}
+                    >
+                      Pago parcial {formatCurrency(partialPaymentAmount)}
+                    </span>
+                  )}
+                  <span
+                    className={classNames(
+                      styles.regularizeAmount,
+                      regularizationAmount === 0 && styles.regularizeZero,
+                    )}
+                  >
+                    Regularizar {formatCurrency(regularizationAmount)}
+                  </span>
                 </td>
                 <td className={classNames(styles.cell, styles.cellStatus)} data-label="Estatus">
                   <span className={styles.statusBlock}>
                     <IconCommon name={getStatusIcon(status)} size={18} className={styles.statusIcon} />
                     <span className={styles.statusCopy}>
                       <span className={styles.statusLabel}>{STATUS_LABELS[status]}</span>
-                      <span className={styles.statusDetail}>{formatOverdueNote(status, daysOverdue)}</span>
+                      <span className={styles.statusDetail}>
+                        {formatStatusNote(credit, status, today, daysOverdue)}
+                      </span>
                     </span>
                   </span>
                 </td>
@@ -293,6 +321,7 @@ export function PortfolioTable({
           credit={detailCredit}
           today={today}
           lastPaymentDate={detailId ? lastPaymentDates.get(detailId) : undefined}
+          partialPaymentAmount={detailId ? partialPayments.get(detailId) ?? 0 : 0}
           endDate={detailCredit ? getEndDate(detailCredit) : null}
           onClose={() => setDetailId(null)}
           onCollect={onCollect}

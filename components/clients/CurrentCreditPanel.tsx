@@ -49,12 +49,12 @@ function getDueCopy(
   today: string,
 ): { note: string; tone: 'normal' | 'due' | 'overdue' } {
   if (credit.pending) return { note: 'Solicitud pendiente', tone: 'normal' };
-  if (status === 'settled' || !credit.dueDate) return { note: 'Sin pagos pendientes', tone: 'normal' };
+  if (!credit.balance || !credit.dueDate) return { note: 'Sin pagos pendientes', tone: 'normal' };
   if (status === 'overdue') {
     const days = getDaysOverdue(credit, today) ?? 0;
     return { note: `${days} ${days === 1 ? 'día' : 'días'} de atraso`, tone: 'overdue' };
   }
-  if (status === 'due') return { note: 'Vence hoy', tone: 'due' };
+  if (credit.dueDate === today) return { note: 'Vence hoy', tone: 'due' };
 
   const days = Math.max(
     1,

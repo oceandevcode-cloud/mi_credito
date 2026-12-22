@@ -8,7 +8,7 @@ import { PortfolioTable } from '@/components/portfolio/PortfolioTable';
 import { usePortfolioFilters } from '@/hooks/portfolio/usePortfolioFilters';
 import { useCreditApp } from '@/hooks/common/useCreditApp';
 import type { Credit } from '@/types/credit';
-import { getCreditStatus, getScheduledEndDate } from '@/utils/credits/credit';
+import { getCreditStatus, getPartialPaymentAmount, getScheduledEndDate } from '@/utils/credits/credit';
 import { summarizePortfolio } from '@/utils/portfolio/summarizePortfolio';
 
 export function PortfolioView() {
@@ -37,6 +37,11 @@ export function PortfolioView() {
     const previousDate = lastPaymentDates.get(payment.creditId);
     if (!previousDate || payment.date > previousDate) lastPaymentDates.set(payment.creditId, payment.date);
   }
+  const partialPayments = new Map<string, number>();
+  for (const credit of portfolio) {
+    const partialAmount = getPartialPaymentAmount(credit, payments);
+    if (partialAmount > 0) partialPayments.set(credit.id, partialAmount);
+  }
 
   function getEndDate(credit: Credit): string | null {
     const intervalDays = products.find(product => product.name === credit.product)?.intervalDays;
@@ -63,6 +68,7 @@ export function PortfolioView() {
           advisors, banks, advisorFilter, branchFilter, setAdvisorFilter, setBranchFilter,
         } : undefined}
         lastPaymentDates={lastPaymentDates}
+        partialPayments={partialPayments}
         getEndDate={getEndDate}
         searchQuery={searchQuery}
         statusFilter={statusFilter}

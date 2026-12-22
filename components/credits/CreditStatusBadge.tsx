@@ -3,10 +3,8 @@ import { STATUS_LABELS } from '@/constants/credits/creditStatus';
 import type { CreditStatus } from '@/types/credit';
 
 const STATUS_TONES: Record<CreditStatus, BadgeTone> = {
-  settled: 'success',
+  healthy: 'success',
   overdue: 'danger',
-  due: 'warning',
-  scheduled: 'info',
 };
 
 interface CreditStatusBadgeProps {

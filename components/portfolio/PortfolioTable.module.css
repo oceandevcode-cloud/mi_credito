@@ -215,13 +215,13 @@
   content: '';
 }
 
-.managerTable thead th:nth-child(1) { width: 17%; }
-.managerTable thead th:nth-child(2) { width: 12%; }
+.managerTable thead th:nth-child(1) { width: 18%; }
+.managerTable thead th:nth-child(2) { width: 11%; }
 .managerTable thead th:nth-child(3) { width: 9%; }
 .managerTable thead th:nth-child(4) { width: 9.5%; }
 .managerTable thead th:nth-child(5) { width: 12.5%; }
-.managerTable thead th:nth-child(6) { width: 15.5%; }
-.managerTable thead th:nth-child(7) { width: 11.5%; }
+.managerTable thead th:nth-child(6) { width: 15%; }
+.managerTable thead th:nth-child(7) { width: 12%; }
 .managerTable thead th:nth-child(8) { width: 12.5%; }
 
 .managerTable thead th:first-child {
@@ -451,8 +451,26 @@
   white-space: nowrap;
 }
 
+.regularizeZero {
+  color: #7c6d57;
+  font-weight: 600;
+}
+
 .managerRow[data-overdue='true'] .regularizeAmount {
   color: #9a2439;
+}
+
+.partialAmount {
+  display: block;
+  margin-top: 1px;
+  overflow: hidden;
+  color: #96631a;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .statusBlock {
@@ -465,10 +483,6 @@
 .statusIcon {
   flex: 0 0 auto;
   color: #b8882f;
-}
-
-.managerRow[data-status='due'] .statusIcon {
-  color: #b0791d;
 }
 
 .statusCopy {
@@ -632,6 +646,11 @@
   }
 
   .managerTable .regularizeAmount {
+    margin-top: 1px;
+    font-size: 10px;
+  }
+
+  .managerTable .partialAmount {
     margin-top: 1px;
     font-size: 10px;
   }

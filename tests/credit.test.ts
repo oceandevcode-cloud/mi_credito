@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { Credit } from '../types/credit.ts';
+import type { Credit, Payment } from '../types/credit.ts';
 import {
   activateCredit,
   calculateInstallment,
@@ -10,7 +10,9 @@ import {
   getCurpCheckDigit,
   getDaysOverdue,
   getNextPaymentNumber,
+  getPartialPaymentAmount,
   getPendingAmount,
+  getRegularizationAmount,
   getScheduledEndDate,
   isBusinessDay,
   isValidCurp,
@@ -82,12 +84,39 @@ test('payment number advances only when an installment is covered and another re
   assert.equal(getNextPaymentNumber({ ...credit, paymentNumber: undefined }, 200), undefined);
 });
 
-test('credit status is derived from balance and due date', () => {
+test('credit status only distinguishes healthy (Sano) from overdue (Mora)', () => {
   const today = '2026-12-11';
-  assert.equal(getCreditStatus({ balance: 0, dueDate: '2026-12-10' } as Credit, today), 'settled');
+  assert.equal(getCreditStatus({ balance: 0, dueDate: '2026-12-10' } as Credit, today), 'healthy');
   assert.equal(getCreditStatus({ balance: 100, dueDate: '2026-12-10' } as Credit, today), 'overdue');
-  assert.equal(getCreditStatus({ balance: 100, dueDate: today } as Credit, today), 'due');
-  assert.equal(getCreditStatus({ balance: 100, dueDate: '2026-12-12' } as Credit, today), 'scheduled');
+  assert.equal(getCreditStatus({ balance: 100, dueDate: today } as Credit, today), 'healthy');
+  assert.equal(getCreditStatus({ balance: 100, dueDate: '2026-12-12' } as Credit, today), 'healthy');
+  assert.equal(getCreditStatus({ balance: 500, dueDate: null, pending: true } as Credit, today), 'healthy');
+});
+
+test('regularization amount is the pending installment for Mora and zero for Sano', () => {
+  const today = '2026-12-11';
+  assert.equal(getRegularizationAmount({ balance: 900, installment: 500, dueDate: '2026-12-10' } as Credit, today), 500);
+  assert.equal(
+    getRegularizationAmount({ balance: 900, installment: 500, remainingInstallment: 200, dueDate: '2026-12-10' } as Credit, today),
+    200,
+  );
+  assert.equal(getRegularizationAmount({ balance: 900, installment: 500, dueDate: today } as Credit, today), 0);
+  assert.equal(getRegularizationAmount({ balance: 900, installment: 500, dueDate: '2026-12-12' } as Credit, today), 0);
+  assert.equal(getRegularizationAmount({ balance: 0, installment: 500, dueDate: '2026-12-10' } as Credit, today), 0);
+});
+
+test('partial payment sums what the client paid toward the pending installment', () => {
+  const credit = { id: 'MC-1', balance: 900, paymentNumber: 4 } as Credit;
+  const payments = [
+    { id: 'P1', creditId: 'MC-1', installmentNumber: 3, amount: 500 },
+    { id: 'P2', creditId: 'MC-1', installmentNumber: 4, amount: 300 },
+    { id: 'P3', creditId: 'MC-1', installmentNumber: 4, amount: 50.25 },
+    { id: 'P4', creditId: 'MC-2', installmentNumber: 4, amount: 500 },
+  ] as Payment[];
+  assert.equal(getPartialPaymentAmount(credit, payments), 350.25);
+  assert.equal(getPartialPaymentAmount({ ...credit, balance: 0 }, payments), 0);
+  assert.equal(getPartialPaymentAmount({ ...credit, paymentNumber: undefined }, payments), 0);
+  assert.equal(getPartialPaymentAmount({ ...credit, pending: true }, payments), 0);
 });
 
 test('pending amount never exceeds the outstanding balance', () => {

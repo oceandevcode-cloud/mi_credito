@@ -1,6 +1,6 @@
 import type { Credit } from '@/types/credit';
 // Pure utils are also executed directly by `node --test`, so values use explicit relative paths.
-import { getCreditStatus, getPendingAmount } from '../credits/credit.ts';
+import { getPendingAmount } from '../credits/credit.ts';
 
 export interface PortfolioSummary {
   totalBalance: number;
@@ -44,19 +44,18 @@ export function summarizePortfolio(credits: Credit[], today: string): PortfolioS
   for (const credit of credits) {
     summary.totalBalance += credit.balance;
 
-    const status = getCreditStatus(credit, today);
-    if (status === 'settled') {
+    if (credit.balance <= 0) {
       summary.settledCredits += 1;
       continue;
     }
 
     const pendingAmount = getPendingAmount(credit);
-    if (status === 'overdue') {
+    if (!credit.dueDate || credit.dueDate < today) {
       summary.overdueBalance += credit.balance;
       summary.overdueCredits += 1;
       summary.overdueAmount += pendingAmount;
       summary.dueNowCount += 1;
-    } else if (status === 'due') {
+    } else if (credit.dueDate === today) {
       summary.dueTodayAmount += pendingAmount;
       summary.dueNowCount += 1;
     } else {

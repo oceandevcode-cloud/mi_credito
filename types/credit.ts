@@ -1,4 +1,4 @@
-export type CreditStatus = 'settled' | 'overdue' | 'due' | 'scheduled';
+export type CreditStatus = 'healthy' | 'overdue';
 
 export type CreditStatusFilter = CreditStatus | '';
 

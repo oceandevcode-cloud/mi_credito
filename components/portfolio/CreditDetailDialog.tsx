@@ -6,19 +6,28 @@ import { CreditStatusBadge } from '@/components/credits/CreditStatusBadge';
 import type { Credit } from '@/types/credit';
 import { formatCurrency } from '@/utils/common/formatCurrency';
 import { formatLongDate } from '@/utils/common/formatDate';
-import { getCreditStatus, getDaysOverdue, getPendingAmount } from '@/utils/credits/credit';
+import { getCreditStatus, getDaysOverdue, getPendingAmount, getRegularizationAmount } from '@/utils/credits/credit';
 import styles from '@/components/portfolio/CreditDetailDialog.module.css';
 
 interface CreditDetailDialogProps {
   credit: Credit | undefined;
   today: string;
   lastPaymentDate?: string;
+  partialPaymentAmount?: number;
   endDate: string | null;
   onClose: () => void;
   onCollect: (credit: Credit) => void;
 }
 
-export function CreditDetailDialog({ credit, today, lastPaymentDate, endDate, onClose, onCollect }: CreditDetailDialogProps) {
+export function CreditDetailDialog({
+  credit,
+  today,
+  lastPaymentDate,
+  partialPaymentAmount = 0,
+  endDate,
+  onClose,
+  onCollect,
+}: CreditDetailDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -54,6 +63,10 @@ export function CreditDetailDialog({ credit, today, lastPaymentDate, endDate, on
           <dl className={styles.details}>
             <div><dt>Cartera actual</dt><dd>{formatCurrency(credit.balance)}</dd></div>
             <div><dt>Pago moda</dt><dd>{formatCurrency(getPendingAmount(credit))}</dd></div>
+            <div><dt>Para regularizar</dt><dd>{formatCurrency(getRegularizationAmount(credit, today))}</dd></div>
+            {partialPaymentAmount > 0 && (
+              <div><dt>Pago parcial</dt><dd>{formatCurrency(partialPaymentAmount)}</dd></div>
+            )}
             <div><dt>Ejecutivo</dt><dd>{credit.promoter ?? 'Sin asignar'}</dd></div>
             <div><dt>Sucursal</dt><dd>{credit.bank ?? 'Sin sucursal'}</dd></div>
             <div><dt>Producto</dt><dd>{credit.product}</dd></div>
