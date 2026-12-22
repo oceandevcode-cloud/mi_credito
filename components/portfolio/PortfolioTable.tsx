@@ -222,9 +222,14 @@ export function PortfolioTable({
                   ) : <span className={styles.cellMuted}>Sin pagos</span>}
                 </td>
                 <td className={classNames(styles.cell, styles.cellProgress)} data-label="Pagos realizados">
-                  {credit.paymentNumber !== undefined
-                    ? <span className={styles.cellStrong}>{credit.paymentNumber}</span>
-                    : <span className={styles.cellMuted}>—</span>}
+                  {credit.paymentNumber !== undefined ? (
+                    <>
+                      <span className={styles.cellStrong}>{credit.paymentNumber}</span>
+                      {hasPendingBalance && (status === 'overdue' || status === 'due') && (
+                        <span className={styles.regularizeAmount}>Regularizar {formatCurrency(pendingAmount)}</span>
+                      )}
+                    </>
+                  ) : <span className={styles.cellMuted}>—</span>}
                 </td>
                 <td className={classNames(styles.cell, styles.cellStatus)} data-label="Estatus">
                   <span className={styles.statusBlock}>
