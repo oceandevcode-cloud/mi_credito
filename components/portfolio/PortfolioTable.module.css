@@ -205,14 +205,24 @@
   vertical-align: middle;
 }
 
-.managerTable thead th:nth-child(1) { width: 19.5%; }
+.managerTable thead th + th::before {
+  position: absolute;
+  top: 11px;
+  bottom: 11px;
+  left: 0;
+  width: 1px;
+  background: #e1d2b6;
+  content: '';
+}
+
+.managerTable thead th:nth-child(1) { width: 18.5%; }
 .managerTable thead th:nth-child(2) { width: 12.5%; }
-.managerTable thead th:nth-child(3) { width: 10.5%; }
-.managerTable thead th:nth-child(4) { width: 10.5%; }
-.managerTable thead th:nth-child(5) { width: 11%; }
+.managerTable thead th:nth-child(3) { width: 9.5%; }
+.managerTable thead th:nth-child(4) { width: 10%; }
+.managerTable thead th:nth-child(5) { width: 12.5%; }
 .managerTable thead th:nth-child(6) { width: 10.5%; }
-.managerTable thead th:nth-child(7) { width: 13.5%; }
-.managerTable thead th:nth-child(8) { width: 12%; }
+.managerTable thead th:nth-child(7) { width: 13%; }
+.managerTable thead th:nth-child(8) { width: 13.5%; }
 
 .managerTable thead th:first-child {
   padding-left: 17px;
@@ -566,8 +576,91 @@
   }
 }
 
-/* Under 1320px the eight columns become a horizontal summary card per credit. */
-@media (max-width: 1320px) {
+/* Compact the eight-column table before it turns into cards. */
+@media (max-width: 1320px) and (min-width: 1200px) {
+  .managerTable thead th {
+    padding: 0 6px;
+    font-size: 11.5px;
+  }
+
+  .managerTable thead th:first-child {
+    padding-left: 16px;
+  }
+
+  .managerTable thead th:last-child {
+    padding-right: 11px;
+  }
+
+  .managerTable thead th + th::before {
+    top: 12px;
+    bottom: 12px;
+  }
+
+  .thInner {
+    gap: 5px;
+  }
+
+  .thInner svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .managerTable table tbody td {
+    padding: 10px 6px;
+  }
+
+  .managerTable table tbody td:first-child {
+    padding-left: 16px;
+  }
+
+  .managerTable table tbody td:last-child {
+    padding-right: 11px;
+  }
+
+  .managerTable .clientAvatar {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+  }
+
+  .managerTable .rowButton {
+    gap: 8px;
+  }
+
+  .managerTable .clientName {
+    font-size: 12.5px;
+  }
+
+  .managerTable .cellStrong {
+    font-size: 12px;
+  }
+
+  .managerTable .cellMuted,
+  .managerTable .statusDetail {
+    font-size: 11px;
+  }
+
+  .managerTable .statusIcon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .managerTable .statusBlock {
+    gap: 6px;
+  }
+
+  .managerTable .balanceValue {
+    font-size: 12.5px;
+  }
+
+  .managerTable .balanceChevron {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+/* Below 1200px the eight columns become a horizontal summary card per credit. */
+@media (max-width: 1199px) {
   .managerTable table {
     display: block;
     width: 100%;
