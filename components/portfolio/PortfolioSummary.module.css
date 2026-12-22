@@ -20,8 +20,8 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: clamp(12px, 2.6vw, 32px);
-  min-height: 190px;
-  padding: 20px clamp(18px, 2.4vw, 28px);
+  min-height: 160px;
+  padding: 12px clamp(18px, 2.4vw, 28px);
   overflow: hidden;
   border: 1px solid #3b3426;
   border-radius: 20px;
@@ -96,7 +96,7 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: clamp(132px, 11.4vw, 168px);
+  width: clamp(128px, 10.6vw, 156px);
   aspect-ratio: 1;
 }
 
