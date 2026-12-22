@@ -34,7 +34,7 @@
 .watermark {
   position: absolute;
   top: 50%;
-  right: 30%;
+  right: 42%;
   width: clamp(130px, 16vw, 210px);
   height: auto;
   opacity: 0.08;
@@ -96,7 +96,7 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: clamp(104px, 8.6vw, 132px);
+  width: clamp(132px, 11.4vw, 168px);
   aspect-ratio: 1;
 }
 
@@ -112,7 +112,7 @@
 .ringHealthy,
 .ringOverdue {
   fill: none;
-  stroke-width: 10;
+  stroke-width: 11;
 }
 
 .ringTrack {
@@ -140,17 +140,17 @@
   display: block;
   color: #ffffff;
   font-family: var(--font-display);
-  font-size: clamp(21px, 1.9vw, 29px);
+  font-size: clamp(24px, 2.3vw, 34px);
   font-weight: 800;
   letter-spacing: -0.03em;
 }
 
 .ringCenter span {
   display: block;
-  max-width: 72px;
-  margin: 4px auto 0;
+  max-width: 84px;
+  margin: 5px auto 0;
   color: #c8c1b3;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 550;
   line-height: 1.2;
 }
@@ -330,17 +330,17 @@
   }
 
   .ring {
-    width: 86px;
+    width: 104px;
   }
 
   .ringCenter strong {
-    font-size: 21px;
+    font-size: 25px;
   }
 
   .ringCenter span {
-    max-width: 56px;
-    margin-top: 2px;
-    font-size: 8.5px;
+    max-width: 66px;
+    margin-top: 3px;
+    font-size: 9px;
   }
 
   .legend {
@@ -394,7 +394,16 @@
   }
 
   .ring {
-    width: 78px;
+    width: 92px;
+  }
+
+  .ringCenter strong {
+    font-size: 23px;
+  }
+
+  .ringCenter span {
+    max-width: 58px;
+    font-size: 8.5px;
   }
 
   .legendItem dd span {
