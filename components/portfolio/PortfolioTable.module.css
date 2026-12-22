@@ -215,14 +215,14 @@
   content: '';
 }
 
-.managerTable thead th:nth-child(1) { width: 18.5%; }
-.managerTable thead th:nth-child(2) { width: 12.5%; }
-.managerTable thead th:nth-child(3) { width: 9.5%; }
-.managerTable thead th:nth-child(4) { width: 10%; }
+.managerTable thead th:nth-child(1) { width: 17%; }
+.managerTable thead th:nth-child(2) { width: 12%; }
+.managerTable thead th:nth-child(3) { width: 9%; }
+.managerTable thead th:nth-child(4) { width: 9.5%; }
 .managerTable thead th:nth-child(5) { width: 12.5%; }
-.managerTable thead th:nth-child(6) { width: 10.5%; }
-.managerTable thead th:nth-child(7) { width: 13%; }
-.managerTable thead th:nth-child(8) { width: 13.5%; }
+.managerTable thead th:nth-child(6) { width: 15.5%; }
+.managerTable thead th:nth-child(7) { width: 11.5%; }
+.managerTable thead th:nth-child(8) { width: 12.5%; }
 
 .managerTable thead th:first-child {
   padding-left: 17px;
@@ -436,33 +436,6 @@
 
 .cellNext {
   font-variant-numeric: tabular-nums;
-}
-
-.progressText {
-  display: block;
-  color: #2b2419;
-  font-size: 12px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3;
-}
-
-.progressTrack {
-  display: block;
-  width: 100%;
-  max-width: 92px;
-  height: 6px;
-  margin-top: 5px;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: #eee2cb;
-}
-
-.progressFill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #e0b052 0%, #c8912f 100%);
 }
 
 .statusBlock {
@@ -780,10 +753,6 @@
     font-size: 13.5px;
   }
 
-  .managerTable .progressTrack {
-    max-width: 96px;
-  }
-
   .managerTable > p {
     padding: 8px 2px 2px;
   }
@@ -842,11 +811,6 @@
 
   .managerTable table tbody tr.managerRow td.cellProgress::before {
     display: none;
-  }
-
-  .managerTable table tbody tr.managerRow td.cellProgress .progressTrack {
-    max-width: none;
-    margin-top: 4px;
   }
 
   .managerTable .clientAvatar {
