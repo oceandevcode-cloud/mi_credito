@@ -218,7 +218,7 @@ export function PortfolioTable({
                 </td>
                 <td className={classNames(styles.cell, styles.cellProduct)} data-label="Crédito">
                   <span className={styles.cellStrong}>{credit.product}</span>
-                  {term ? <span className={styles.cellMuted}>{term} pagos</span> : null}
+                  {term ? <span className={styles.cellMuted}>{term} plazos</span> : null}
                 </td>
                 <td className={classNames(styles.cell, styles.cellTerm)} data-label="Vigencia">
                   <span className={styles.vigenciaStart}>
