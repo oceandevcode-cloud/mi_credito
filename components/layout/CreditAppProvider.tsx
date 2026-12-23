@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { useReducer, useState, type ReactNode } from 'react';
+import { useEffect, useReducer, useState, type ReactNode } from 'react';
 import { DEFAULT_ROLE_ID, ROLES } from '@/constants/common/roles';
 import { findSectionKeyByPath, isSectionAllowed } from '@/constants/common/sections';
 import { DEMO_CATALOG, DEMO_TODAY } from '@/data/demoData';
@@ -9,6 +9,7 @@ import { CreditAppContext, type CreditAppContextValue, type Notice } from '@/hoo
 import { creditAppReducer, initialCreditAppStore } from '@/hooks/common/creditAppReducer';
 import type { Credit, Payment, PaymentInput, Promoter, PromoterDraft } from '@/types/credit';
 import type { RoleId } from '@/types/roles';
+import { createClient } from '@/lib/supabase/client';
 import {
   activateCredit,
   creditsForScope,
@@ -39,10 +40,50 @@ export function CreditAppProvider({ children }: CreditAppProviderProps) {
   const [roleId, setRoleId] = useState<RoleId>(DEFAULT_ROLE_ID);
   const [noticeState, setNoticeState] = useState<(Notice & { pathname: string }) | null>(null);
   const [paymentTarget, setPaymentTarget] = useState<Credit | null>(null);
+  const [remoteCredits, setRemoteCredits] = useState<Credit[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadPortfolio() {
+      const { data, error } = await createClient()
+        .from('cartera_general')
+        .select('*')
+        .order('credit_number');
+
+      if (cancelled || error || !data) return;
+
+      const credits: Credit[] = data.map(row => ({
+        id: row.credit_number,
+        name: row.client_name,
+        promoter: row.employee_name,
+        bank: row.branch_name,
+        product: row.product_name,
+        principal: Number(row.principal ?? 0),
+        installment: Number(row.payment_amount ?? 0),
+        balance: Number(row.balance ?? 0),
+        term: Number(row.term ?? 0),
+        startDate: row.disbursed_date ?? undefined,
+        dueDate: row.next_payment_expected_date ?? null,
+        paymentNumber: Number(row.payments_completed ?? 0),
+        remainingInstallment: Number(row.next_payment_amount ?? row.payment_amount ?? 0),
+      }));
+
+      setRemoteCredits(credits);
+    }
+
+    void loadPortfolio();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const role = ROLES[roleId];
-  const { active: portfolio, requests } = creditsForScope(store.clients, role.scope);
-  const clients = filterByScope(store.clients, role.scope);
+  const sourceCredits = remoteCredits ?? store.clients;
+  const { active: portfolio, requests } = remoteCredits
+    ? { active: sourceCredits, requests: [] as Credit[] }
+    : creditsForScope(sourceCredits, role.scope);
+  const clients = remoteCredits ? sourceCredits : filterByScope(sourceCredits, role.scope);
   const visibleClientIds = new Set(clients.map(client => client.id));
   const payments = store.payments.filter(payment => visibleClientIds.has(payment.creditId));
   const notice = noticeState && noticeState.pathname === pathname ? noticeState : null;
