@@ -163,7 +163,7 @@ export function PortfolioTable({
             <th scope="col"><ManagerColumnLabel icon="layers">Crédito</ManagerColumnLabel></th>
             <th scope="col"><ManagerColumnLabel icon="calendar">Vigencia</ManagerColumnLabel></th>
             <th scope="col"><ManagerColumnLabel icon="calendar">Próximo pago</ManagerColumnLabel></th>
-            <th scope="col"><ManagerColumnLabel icon="chart">Pagos realizados</ManagerColumnLabel></th>
+            <th scope="col"><ManagerColumnLabel icon="chart">Progreso</ManagerColumnLabel></th>
             <th scope="col"><ManagerColumnLabel icon="shieldCheck">Estatus</ManagerColumnLabel></th>
             <th scope="col" className={styles.balanceHead}><ManagerColumnLabel icon="coins" end>Saldo actual</ManagerColumnLabel></th>
           </tr>
@@ -188,6 +188,9 @@ export function PortfolioTable({
           const regularizationAmount = getRegularizationAmount(credit, today);
           const partialPaymentAmount = partialPayments.get(credit.id) ?? 0;
           const term = credit.term;
+          const progress = term && credit.paymentNumber !== undefined
+            ? Math.min(100, Math.max(0, (credit.paymentNumber / term) * 100))
+            : null;
 
           if (managerFilters) {
             return (
@@ -238,8 +241,22 @@ export function PortfolioTable({
                     </>
                   ) : <span className={styles.cellMuted}>Sin pagos</span>}
                 </td>
-                <td className={classNames(styles.cell, styles.cellProgress)} data-label="Pagos realizados">
-                  <span className={styles.cellStrong}>{credit.paymentNumber ?? '—'}</span>
+                <td className={classNames(styles.cell, styles.cellProgress)} data-label="Progreso">
+                  {progress !== null ? (
+                    <span
+                      className={styles.progressGroup}
+                      role="progressbar"
+                      aria-label={`Progreso: ${credit.paymentNumber} de ${term} pagos`}
+                      aria-valuemin={0}
+                      aria-valuemax={term}
+                      aria-valuenow={credit.paymentNumber}
+                    >
+                      <span className={styles.progressText}>{credit.paymentNumber}/{term} pagos</span>
+                      <span className={styles.progressTrack} aria-hidden="true">
+                        <span className={styles.progressFill} style={{ width: `${progress}%` }} />
+                      </span>
+                    </span>
+                  ) : <span className={styles.cellMuted}>—</span>}
                   {partialPaymentAmount > 0 && (
                     <span
                       className={styles.partialAmount}

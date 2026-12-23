@@ -438,6 +438,38 @@
   font-variant-numeric: tabular-nums;
 }
 
+.progressGroup {
+  display: block;
+  min-width: 0;
+}
+
+.progressText {
+  display: block;
+  color: #2b2419;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.progressTrack {
+  display: block;
+  width: 100%;
+  max-width: 92px;
+  height: 6px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: #eee2cb;
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #e0b052 0%, #c8912f 100%);
+}
+
 .regularizeAmount {
   display: block;
   margin-top: 1px;
@@ -653,6 +685,10 @@
   .managerTable .partialAmount {
     margin-top: 1px;
     font-size: 10px;
+  }
+
+  .managerTable .progressTrack {
+    max-width: 96px;
   }
 
   .managerTable .statusIcon {
